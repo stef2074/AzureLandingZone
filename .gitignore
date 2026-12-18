@@ -23,3 +23,6 @@ backend.tf
 # OS
 .DS_Store
 Thumbs.db
+
+# KDE directory metadata
+.directory
