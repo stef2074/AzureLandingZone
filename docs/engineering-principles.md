@@ -73,6 +73,8 @@ Follow these patterns consistently:
 - Commit example/template files (for example, `terraform.tfvars.example` and `backend.tf.example`).
 - Keep environment-specific files local or provide them through the CI/CD pipeline.
 - Never commit secrets, credentials, or Terraform state.
+- Protect local backend configuration, variable files, saved plans, state files, and authentication tokens from unauthorized access or disclosure.
+- Use approved authentication mechanisms and least-privilege permissions.
 
 ---
 
@@ -110,9 +112,37 @@ Follow these principles:
 - Do not use long-lived Azure client secrets when OIDC federation is available.
 - Do not use App Service publish profiles as the primary deployment authentication mechanism when Azure RBAC and OIDC can be used.
 - Restrict federated trust to the intended GitHub repository and deployment environment.
+- Include immutable GitHub repository owner and repository IDs in the federated subject to protect against name reuse. Verify the exact subject after repository or owner renames because the subject also includes names.
 - Grant deployment identities only the Azure RBAC permissions required for their responsibility.
 - Manage workload identity and federated credential infrastructure using Terraform.
 - Keep authentication infrastructure independent from application hosting infrastructure when they have separate lifecycles.
+
+---
+
+## Development Environment
+
+Use the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository, for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment, and Azure verification.
+
+Verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server, required providers, authentication, network access, and remote state access before dependent execution. ALZ-16 readiness remains pending validation. Do not automatically fall back to host execution. Host inspection and explicitly authorized sandbox lifecycle operations are permitted.
+
+### Reproducibility and Isolation
+
+- Maintain version-controlled, non-sensitive sandbox configuration and reproducible setup procedures.
+- Document tool versions, dependencies, configuration, persistence, and lifecycle procedures.
+- Use trusted software distribution sources and obtain approval before installing or upgrading tools.
+- Restrict workspace and network access to approved resources and destinations.
+- Recognize that changes to shared workspaces may affect persistent host files.
+- Consult official vendor documentation for command syntax and behavior. Request local command output only when needed to establish environment-specific evidence or validate results; do not request command help output as a substitute for documentation.
+
+### Authentication and Azure Discovery
+
+- Protect authentication tokens and credentials using approved mechanisms. Keep sensitive configuration outside version control and avoid exposing credentials in command output or reports.
+- Verify effective permissions and subscription targeting before Azure operations.
+- Initially restrict Azure MCP Server to read-only discovery using supported read-only configuration and least-privilege Azure RBAC. Verify both controls; read-only tool configuration alone is not an authorization boundary.
+- Separate discovery and deployment identities where practical. Do not grant additional permissions without explicit project owner authorization.
+- Preserve existing Azure infrastructure and Terraform state during readiness validation. Do not perform persistent infrastructure changes, destructive operations, or operations with financial consequences without explicit authorization.
+
+Follow the execution and authorization requirements in `AGENTS.md`. Document sandbox configuration and lifecycle procedures in `docs/docker-sandbox.md`.
 
 ---
 
@@ -125,10 +155,12 @@ Every logical change should follow this workflow:
 1. Implement the change.
 2. Run `terraform fmt`.
 3. Run `terraform validate`.
-4. Review `terraform plan`.
-5. Apply the change with `terraform apply` when appropriate.
+4. Run and review `terraform plan` in the affected deployment root.
+5. Obtain explicit project owner authorization before applying persistent infrastructure changes.
+6. Apply the approved change with `terraform apply` when appropriate.
+7. Verify deployed resources and run a follow-up plan when applicable to confirm the expected state.
 
-Infrastructure should never be applied without reviewing the execution plan.
+Infrastructure should never be applied without reviewing the execution plan. Verify the target subscription, identity, backend, and deployment root. Review replacements, deletions, security implications, disruption, costs, and recovery considerations. Plan approval is not deployment authorization. Do not apply infrastructure solely to validate documentation changes.
 
 When introducing a new implementation pattern, validate it with a single representative resource before applying the same pattern more broadly. Once the implementation has been verified and `terraform plan` reports no changes, the pattern may be repeated for similar resources.
 
@@ -136,44 +168,52 @@ When introducing a new implementation pattern, validate it with a single represe
 
 ## Git Workflow
 
-All development should be performed using feature branches.
+All implementation work should be performed using feature branches. Follow the approval checkpoints and Git operation boundaries in `AGENTS.md`. The project owner executes Git operations that modify repository state; agents may perform read-only inspection.
 
-Recommended workflow:
+Implementation workflow:
 
-1. Create a Jira feature.
-2. Create a Git feature branch.
-3. Update the relevant documentation before implementation.
-4. Implement the feature.
-5. Validate the Terraform configuration.
-6. Commit each meaningful logical change using a clear commit message. Use the Jira feature identifier for feature work and descriptive prefixes (for example, `Docs:`, `Fix:`, or `Refactor:`) for non-feature commits.
+1. Establish and approve the Jira work item.
+2. Create the Git feature branch using the confirmed naming convention.
+3. Review relevant documentation and prepare approved documentation changes before implementation where applicable.
+4. Implement approved changes incrementally.
+5. Validate and review each meaningful increment.
+6. Commit each approved logical change using a clear work-item-prefixed message (for example, `ALZ-16: Describe change`).
 7. Push the feature branch to GitHub.
-8. Create and review a pull request.
-9. Merge the pull request into `main`.
-10. Create Git tags for significant project milestones when appropriate.
+8. Create and review a pull request with Summary, Changes, and Validation sections.
+9. Merge the approved pull request into `main`.
+10. Synchronize the local repository, verify its state, and perform approved branch cleanup.
+11. Create Git tags for significant project milestones when appropriate and authorized.
+12. Record verified completion in Jira and close the work item after owner acceptance.
 
-Commit messages should clearly describe the purpose of the change rather than the files modified.
+Commit messages should clearly describe the purpose of the change rather than the files modified. Existing descriptive prefixes (for example, `Docs:`, `Fix:`, or `Refactor:`) for non-feature commits require confirmation before use under the standardized workflow.
 
 ---
 
 ## Jira Workflow
 
-Every feature should be planned before implementation.
+Every work item should be planned before execution. Jira is the authoritative source for work-item requirements and acceptance criteria.
 
-Each Jira feature should include:
+Select the applicable workflow defined in `AGENTS.md`: technical research, technical experimentation, or implementation. Obtain approval before expanding scope or moving between workflows.
 
-- **Description** – Explains the purpose of the feature and the problem it solves.
-- **Objectives** – Defines the desired outcomes.
+Each Jira work item should include:
+
+- **Objective** – Defines the purpose and desired outcome.
+- **Scope** – Establishes the boundaries of the work.
+- **Requirements** – Defines what must be satisfied.
 - **Acceptance Criteria** – Specifies the conditions required for completion.
-- **Technical Notes** *(optional)* – Records implementation decisions, dependencies, or architectural considerations.
-- **Out of Scope** *(optional)* – Identifies work intentionally excluded from the feature.
+- **Constraints** – Records applicable limitations and authorization boundaries.
+- **Deliverables** – Identifies expected outputs.
+- **Out of Scope** – Identifies work intentionally excluded.
 
-Well-defined Jira features reduce scope creep, improve consistency, and establish clear expectations before implementation begins.
+Record investigation findings, implementation instructions, approvals, review findings, corrective actions, validation results, and decisions in work-item comments as applicable.
+
+Well-defined Jira work items reduce scope creep, improve consistency, and establish clear expectations before execution begins.
 
 ---
 
 ## Documentation
 
-Documentation should evolve with the implementation. Architectural decisions, engineering practices, and module documentation should be updated as features are implemented.
+Documentation should evolve with the implementation. Architectural decisions, engineering practices, and module documentation should be updated as features are implemented. Approve relevant documentation and standards before dependent implementation. For ALZ-16, complete and approve the preparatory documentation before environment assessment. Reconcile documented procedures with verified implementation results before task completion. Distinguish intended configuration from validated configuration.
 
 The repository should include:
 
@@ -181,6 +221,11 @@ The repository should include:
 - Architecture documentation
 - Engineering principles
 - Module-specific README files
+- `AGENTS.md`
+- `docs/project-instructions.md`
+- `docs/docker-sandbox.md` (planned during ALZ-16)
+
+Keep ChatGPT project sources synchronized with approved repository documentation. Changes to agent and project instructions require project owner approval. Preserve the master agent template unchanged. Follow `AGENTS.md` for documentation review, reporting, and historical record maintenance.
 
 ### Module Documentation
 
@@ -245,7 +290,7 @@ Create new Terraform root modules using the following workflow:
    - `backend.tf.example` → `backend.tf`
    - `terraform.tfvars.example` → `terraform.tfvars`
 5. Populate the local configuration files with environment-specific values.
-6. Initialize the Terraform working directory:
+6. Verify the authorized sandbox environment, target subscription, authentication, and backend configuration, then initialize the Terraform working directory:
 
    ```bash
    terraform init

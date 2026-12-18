@@ -10,6 +10,8 @@ The repository is organized into independent deployment units. Each deployment o
 
 ## Management Group Hierarchy
 
+The following hierarchy records the documented initial design. Current deployed membership and hierarchy require verification against Azure.
+
 ```text
 Tenant Root
 ├── Platform
@@ -33,7 +35,9 @@ Tenant Root
 
 ## Platform Connectivity
 
-The Connectivity subscription hosts the Hub Virtual Network that provides the networking foundation for the Azure Landing Zone.
+The Connectivity subscription hosts the Hub Virtual Network that provides the centralized networking foundation for the Azure Landing Zone. Workload virtual machines are hosted in Landing Zone subscriptions, not in the Connectivity subscription.
+
+The intended network topology is hub-and-spoke, with workload Virtual Networks in their respective Landing Zone subscriptions. The Hub and Development Virtual Networks are in East US 2. Virtual Networks are regional resources; the availability zone placement of attached resources is determined separately. The existence of both Virtual Networks does not by itself establish peering or routing. Those configurations must be verified independently.
 
 ```text
 Connectivity Subscription
@@ -66,7 +70,34 @@ The monitoring deployment centralizes Activity Logs from the Management, Connect
 
 ---
 
+## Development Environment
+
+The intended ALZ development environment is a dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository on the host. ALZ-16 establishes this environment; configuration and operational readiness remain pending verification.
+
+```text
+Host
+├── AzureLandingZone repository (shared workspace)
+└── Docker Sandbox: alz
+    ├── Codex and Git
+    ├── Terraform and Azure CLI
+    │   └── Azure infrastructure and Management remote state
+    └── Azure MCP Server
+        └── Read-only Azure discovery
+```
+
+The diagram represents intended logical relationships, not a verified runtime configuration. The exact workspace sharing, persistence, network policy, tooling installation and authentication mechanisms will be determined during environment assessment and approved before configuration.
+
+Terraform owns infrastructure deployment. Azure CLI supports authorized Azure operations and verification. Azure MCP Server provides initial read-only discovery across approved Azure subscriptions, subject to supported tools and effective Azure RBAC. Separate discovery and deployment identities where practical; read-only MCP configuration does not replace least-privilege RBAC.
+
+Shared workspace changes may affect persistent host files. Host inspection and explicitly authorized sandbox lifecycle operations are permitted, but host-based development execution is not an automatic fallback. Existing Azure infrastructure and Terraform state must be preserved during readiness validation.
+
+See `docs/engineering-principles.md` for engineering standards and the planned `docs/docker-sandbox.md` for configuration and lifecycle procedures.
+
+---
+
 ## Repository Structure
+
+The following layout includes the approved documentation additions pending repository integration. Directory entries do not imply that a deployment has been implemented.
 
 ```text
 AzureLandingZone/
@@ -91,7 +122,13 @@ AzureLandingZone/
 ├── modules/
 ├── shared/
 ├── docs/
-└── scripts/
+│   ├── architecture.md
+│   ├── docker-sandbox.md
+│   ├── engineering-principles.md
+│   └── project-instructions.md
+├── scripts/
+├── AGENTS.md
+└── README.md
 ```
 
 ---
@@ -196,6 +233,8 @@ Once complete, all remaining deployments will use the remote backend.
 ---
 
 ## Engineering Principles
+
+Detailed engineering standards are maintained in `docs/engineering-principles.md`. Development workflow and authorization boundaries are defined in `AGENTS.md`.
 
 This project follows the following principles:
 
@@ -327,7 +366,7 @@ This separation preserves independent lifecycles between foundational Landing Zo
 
 GitHub Actions authentication for JobAssistant uses Microsoft Entra Workload Identity Federation with OpenID Connect (OIDC) rather than long-lived client secrets or App Service publish profiles.
 
-A dedicated Microsoft Entra application and service principal establish the deployment identity. A federated identity credential restricts trust to the intended JobAssistant GitHub repository and deployment environment. The OIDC subject includes the immutable GitHub repository owner ID and repository ID so that the federated trust remains bound to the intended owner and repository if either is renamed. Azure RBAC grants only the permissions required for deployment.
+A dedicated Microsoft Entra application and service principal establish the deployment identity. A federated identity credential restricts trust to the intended JobAssistant GitHub repository and deployment environment. The OIDC subject includes the immutable GitHub repository owner ID and repository ID to protect against name reuse. Because the subject also contains the owner and repository names, a rename may require updating the federated identity credential. Verify the exact subject after any rename. Azure RBAC grants only the permissions required for deployment.
 
 The OIDC authentication infrastructure is managed as an independent Terraform deployment under `applications/jobassistant/github-oidc/` and maintains its own Terraform state.
 
@@ -338,6 +377,32 @@ Rationale:
 - Limits the trust relationship to the intended repository and deployment environment using immutable GitHub owner and repository identifiers.
 - Keeps deployment authentication infrastructure independent from the JobAssistant application hosting infrastructure.
 - Establishes the authentication foundation for future JobAssistant CI/CD workflows.
+
+---
+
+### Decision 012
+
+The Connectivity subscription provides centralized hub networking. Workload virtual machines belong in Landing Zone subscriptions.
+
+---
+
+### Decision 013
+
+JobAssistant uses SQLite persistence in its Azure App Service development environment. ALZ-15 configured the application connection string for persistent storage. Application hosting remains owned by `applications/jobassistant/development/`, independently of the GitHub OIDC deployment.
+
+---
+
+### Decision 014
+
+ALZ development execution uses a dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository. Azure MCP Server is initially restricted to read-only discovery, with least-privilege Azure RBAC and separate discovery and deployment identities where practical.
+
+Rationale:
+
+- Establishes an isolated, reproducible development environment.
+- Separates Azure discovery from authorized infrastructure deployment.
+- Preserves existing infrastructure and independent Terraform state boundaries.
+
+Implementation and validation remain pending under ALZ-16.
 
 ---
 
@@ -353,14 +418,14 @@ Possible future additions include:
 - Azure Policy
 - Azure Cost Management budgets
 - Defender for Cloud
-- JobAssistant GitHub Actions CI/CD deployment workflow
+- JobAssistant GitHub Actions CI/CD deployment workflow (implementation status requires repository verification)
 - Azure DevOps pipeline
 
 ---
 
 ## Terraform Authentication
 
-Initial local Terraform execution uses Azure CLI authentication.
+Initial local Terraform execution used Azure CLI authentication. Development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. The sandbox authentication mechanism, tooling, network access, and remote state access remain pending configuration and verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
@@ -369,7 +434,8 @@ JobAssistant GitHub Actions authentication uses Microsoft Entra Workload Identit
 Authentication strategy:
 
 ```text
-Local Development             -> Azure CLI authentication
+Sandbox Development           -> Authentication pending approval and verification
+Azure MCP Server discovery    -> Read-only access; identity pending approval and verification
 Azure-hosted automation       -> Managed Identity
 GitHub Actions                -> Workload Identity Federation / OIDC
 ```
@@ -394,11 +460,13 @@ JobAssistant Azure resources
 
 The federated identity credential is restricted to the intended JobAssistant GitHub repository and deployment environment. No Azure client secret or App Service publish profile is required for authentication.
 
-The authentication infrastructure is managed independently under `applications/jobassistant/github-oidc/`. The actual JobAssistant build and deployment workflow is implemented separately from this authentication foundation.
+The authentication infrastructure is managed independently under `applications/jobassistant/github-oidc/`. The actual JobAssistant build and deployment workflow is managed separately from this authentication foundation. Its current implementation status requires verification in the application repository.
 
 ---
 
 ## Additional Engineering Principles
+
+These architectural design principles complement the detailed engineering standards in `docs/engineering-principles.md`.
 
 - Prefer explicit, readable Terraform over clever or highly condensed configurations.
 - Optimize for maintainability over minimal code.
@@ -416,4 +484,4 @@ Where appropriate:
 - Prefer low-cost Azure SKUs during development.
 - Deploy only the resources required for the current module.
 - Make high-cost services optional.
-- Destroy unused resources when not actively testing.
+- Destroy unused resources when not actively testing, only after reviewing the Terraform plan, assessing consequences, and obtaining explicit project owner authorization.
