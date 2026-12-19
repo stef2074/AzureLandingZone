@@ -3603,6 +3603,22 @@ committed to version control.
 Do not overwrite or remove existing reports without project owner
 approval.
 
+#### Engineering Report Index
+
+Maintain a `README.md` in each work-item engineering reports directory.
+
+The README serves as the engineering report index and must:
+
+- Identify the work item and reference the corresponding work-item tracking record.
+- List engineering reports in the recommended reading order using relative Markdown links.
+- Describe the purpose, applicable workflow stage, implementation increment, and status of each report.
+- Identify relevant dependencies and superseded reports.
+- Be updated whenever engineering reports are added, renamed, superseded, or approved for removal.
+
+Preserve descriptive report filenames without numerical prefixes.
+
+Review, approve, and commit the engineering report index alongside the associated engineering reports.
+
 ### 12. Project-Specific Reporting Configuration
 
 **Primary Purpose:** Establish consistent reporting requirements,
@@ -3613,6 +3629,7 @@ Standard reporting configuration:
 - Report Format: Markdown
 - Report Directory: `docs/reports/<WORK-ITEM-ID>/`
 - Report Naming Convention: Lowercase, hyphen-separated filenames
+- Engineering Report Index Filename: `README.md`
 - Implementation Plan Filename: `implementation-plan.md`
 - Implementation Report Filename: `implementation-report.md`
 - Report Retention Policy: Permanent retention of approved engineering reports
@@ -3628,6 +3645,7 @@ Standard report filenames:
 docs/
 └── reports/
     └── <WORK-ITEM-ID>/
+        ├── README.md
         ├── research-report.md
         ├── experiment-report.md
         ├── repository-analysis.md

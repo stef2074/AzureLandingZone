@@ -264,6 +264,12 @@ Follow these conventions:
 - Reference approved reports in the corresponding Jira work item.
 - Use approved reports as source material when preparing implementation tutorials.
 
+Maintain an engineering report index named `README.md` within each work-item reports directory.
+
+The index establishes the recommended reading order, provides relative links to the reports, and identifies their purpose, workflow stage, implementation increment, status, and dependencies.
+
+Maintain the index alongside the engineering reports and obtain project owner approval before committing changes.
+
 Follow `AGENTS.md` for detailed reporting requirements, standard filenames, retention policies, and approval procedures.
 
 Engineering reports document work-item-specific activities and evidence. Implementation tutorials explain technical concepts, implementation procedures, and lessons learned to support repeatable learning.
