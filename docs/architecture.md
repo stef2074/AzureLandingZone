@@ -156,7 +156,8 @@ AzureLandingZone/
 │   ├── architecture.md
 │   ├── docker-sandbox.md
 │   ├── engineering-principles.md
-│   └── project-instructions.md
+│   ├── project-instructions.md
+│   └── reports/
 ├── scripts/
 ├── AGENTS.md
 └── README.md

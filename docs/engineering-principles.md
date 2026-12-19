@@ -245,6 +245,29 @@ The repository should include:
 
 Keep ChatGPT project sources synchronized with approved repository documentation. Changes to agent and project instructions require project owner approval. Preserve the master agent template unchanged. Follow `AGENTS.md` for documentation review, reporting, and historical record maintenance.
 
+### Engineering Reports
+
+Retain approved engineering reports as permanent, version-controlled project records.
+
+Organize reports by work-item identifier under `docs/reports/`.
+
+Follow these conventions:
+
+- Use Markdown for all engineering reports.
+- Use lowercase, hyphen-separated filenames.
+- Do not repeat the work-item identifier in report filenames.
+- Create only reports applicable to the selected development workflow.
+- Obtain project owner approval before committing reports.
+- Preserve significant findings, decisions, rationale, approvals, and validation evidence.
+- Exclude credentials, secrets, and sensitive information.
+- Preserve approved historical reports.
+- Reference approved reports in the corresponding Jira work item.
+- Use approved reports as source material when preparing implementation tutorials.
+
+Follow `AGENTS.md` for detailed reporting requirements, standard filenames, retention policies, and approval procedures.
+
+Engineering reports document work-item-specific activities and evidence. Implementation tutorials explain technical concepts, implementation procedures, and lessons learned to support repeatable learning.
+
 ### Module Documentation
 
 Each Terraform root module should include a `README.md`.

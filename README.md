@@ -56,6 +56,7 @@ AzureLandingZone/
 │       └── github-oidc/    JobAssistant GitHub Actions OIDC authentication
 ├── bootstrap/             Terraform backend bootstrap
 ├── docs/                  Architecture and engineering documentation
+│   └── reports/           Work-item engineering reports
 ├── landing-zones/         Landing Zone deployments
 │   └── development/       Development Landing Zone
 ├── management-groups/     Management Group hierarchy
@@ -95,6 +96,8 @@ Project documentation:
 - [ChatGPT Project Instructions](docs/project-instructions.md)
 - [Agent Instructions](AGENTS.md)
 - [Docker Sandbox](docs/docker-sandbox.md) (documentation in preparation)
+
+Approved engineering reports are retained as permanent, version-controlled project records under `docs/reports/<WORK-ITEM-ID>/`. These reports preserve repository findings, implementation plans, technical decisions, validation evidence, and implementation results. Follow the reporting conventions established in `AGENTS.md` and `docs/engineering-principles.md`.
 
 Each deployment module also contains its own README describing its purpose, prerequisites, and deployment process.
 
