@@ -442,6 +442,8 @@ Implementation and validation remain pending under ALZ-16.
 
 Centralized credential and secret management uses Azure Key Vault in the Management subscription.
 
+Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-17 deployment plan and execution boundaries unchanged. See the [sandbox procedure](docker-sandbox.md#dynamic-host-credential-injection) for scope and limitations.
+
 Azure Key Vault infrastructure is defined using a reusable Terraform module that receives environment-specific configuration through variables.
 
 Secret values are managed independently of Terraform.
@@ -475,7 +477,7 @@ Possible future additions include:
 
 ## Terraform Authentication
 
-Initial local Terraform execution used Azure CLI authentication. Development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. The sandbox authentication mechanism, tooling, network access, and remote state access remain pending configuration and verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
+Initial local Terraform execution used Azure CLI authentication. Development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. ARM metadata reads through host injection succeeded. Broader tooling, network access, Terraform authentication and remote state readiness remain pending verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
@@ -484,7 +486,7 @@ JobAssistant GitHub Actions authentication uses Microsoft Entra Workload Identit
 Authentication strategy:
 
 ```text
-Sandbox Development           -> Authentication pending approval and verification
+Sandbox Development           -> ARM reads verified, Terraform authentication pending
 Azure MCP Server discovery    -> Read-only access; identity pending approval and verification
 Azure-hosted automation       -> Managed Identity
 GitHub Actions                -> Workload Identity Federation / OIDC

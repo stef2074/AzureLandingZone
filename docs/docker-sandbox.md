@@ -64,6 +64,45 @@ Create the dedicated sandbox named `alz`, associate it with the repository, conf
 - Determine supported credential storage, persistence, renewal, and revocation procedures during assessment.
 - Obtain explicit authorization before credential or permission changes.
 
+### Dynamic host credential injection
+
+Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-17 deployment plan and execution boundaries unchanged.
+
+The [ALZ-17 review](reports/ALZ-17/credential-injection-review.md) records the verified credential injection mechanism and its operational limitations.
+
+#### Host registration commands
+
+The project owner ran these commands successfully on SS-Ultra and verified both sandbox-scoped registrations in the listing. This is a record of the existing setup. Do not repeat registration during Increment 2B.
+
+```sh
+sbx secret set-custom --sandbox alz --host management.azure.com --env AZURE_ARM_TOKEN --placeholder sbx-alz-arm-token --header Authorization --refresh on-demand --command 'az account get-access-token --resource https://management.azure.com/ --query accessToken --output tsv'
+sbx secret set-custom --sandbox alz --host stlandingzonetfstate001.blob.core.windows.net --env AZURE_STORAGE_TOKEN --placeholder sbx-alz-storage-token --header Authorization --refresh on-demand --command 'az account get-access-token --resource https://storage.azure.com/ --query accessToken --output tsv'
+sbx secret ls
+```
+
+The host needs a valid Azure CLI session with the intended tenant and permissions. The proxy resolves each token on demand for its own audience and substitutes it in the matching Authorization header. Never run the embedded token commands separately or enable tracing. A client able to use the marker can exercise the host identity's permissions at that destination. Restrict destinations and privileges. These rules cover neither Microsoft Graph nor the Key Vault data plane. Storage registration alone establishes no backend access.
+
+See Docker [custom secrets](https://docs.docker.com/sandboxes-cli/configuration/credentials/custom-secrets/), [set-custom](https://docs.docker.com/reference/cli/sbx/secret/set-custom/) and [ls](https://docs.docker.com/reference/cli/sbx/secret/ls/).
+
+#### Removal procedure (unexecuted)
+
+Docker documents [scoped removal by placeholder](https://docs.docker.com/reference/cli/sbx/secret/rm/). Only after separate authorization on SS-Ultra, list registrations, verify the scope and marker, run only the approved removal line and list again. Confirm unrelated registrations remain. Removal breaks dependent proxy requests and does not revoke issued Azure tokens. Confirm installed version support before use.
+
+```sh
+sbx secret ls
+sbx secret rm --sandbox alz --placeholder sbx-alz-arm-token
+sbx secret rm --sandbox alz --placeholder sbx-alz-storage-token
+sbx secret ls
+```
+
+#### Verified ARM request in alz
+
+```sh
+az rest --method GET --url 'https://management.azure.com/subscriptions?api-version=2022-12-01' --skip-authorization-header --headers 'Authorization=Bearer sbx-alz-arm-token' --query 'value[].{name:displayName,state:state}'
+```
+
+Azure CLI skips automatic authorization and sends the literal Bearer prefix with the marker. Avoid redirects and debug output. The successful subscription listing verifies this ARM read only. See Microsoft [az rest](https://learn.microsoft.com/en-us/cli/azure/reference-index#az-rest) and [az account get-access-token](https://learn.microsoft.com/en-us/cli/azure/account#az-account-get-access-token).
+
 ## Azure MCP Server
 
 Configure the local Azure MCP Server for initial read-only discovery using supported read-only settings and least-privilege Azure RBAC. Both controls must be verified; tool-level read-only configuration does not replace Azure authorization.
