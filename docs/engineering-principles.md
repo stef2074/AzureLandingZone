@@ -283,6 +283,25 @@ description = "Azure region where monitoring resources are deployed."
 description = "Name of the Management subscription Activity Log Diagnostic Setting."
 ```
 
+### Subscription Variable Naming
+
+Terraform variables that identify Azure subscriptions should use consistent naming based on the responsibilities of the deployment.
+
+- Use subscription-specific variable names when referencing a designated Azure Landing Zone subscription.
+- Use `target_subscription_id` when a deployment is intentionally designed to target different subscriptions.
+- Configure the AzureRM provider using the appropriate subscription variable.
+- Keep subscription selection configurable without modifying Terraform configuration.
+- Preserve existing subscription-specific variable names unless a change is explicitly approved.
+
+Examples:
+
+| Variable | Purpose |
+|---|---|
+| `management_subscription_id` | Identifies the Management subscription. |
+| `connectivity_subscription_id` | Identifies the Connectivity subscription. |
+| `development_subscription_id` | Identifies the Development subscription. |
+| `target_subscription_id` | Identifies the target subscription for a deployment that supports multiple subscriptions. |
+
 ### Root Module Initialization
 
 Create new Terraform root modules using the following workflow:
