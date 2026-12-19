@@ -1,6 +1,6 @@
 # ALZ-17 — Engineering report index implementation
 
-**Pending project owner approval** · Workflow C — Implementation · Report index standardization
+**Approved** · Workflow C — Implementation · Report index standardization
 
 ## Preflight and objective
 
@@ -68,13 +68,13 @@ af3314b60ef9e0fa740cc55bf84c5fbdc91bd5cbe7cf8a8ec0836f82dcd4ec31  docs/engineeri
 
 ## Deviations, assumptions and limitations
 
-No scope deviations. Stage 4 classifications for supporting reviews reflect the implementation activity they support. Commit history alone does not establish owner approval. Jira and ChatGPT sources were neither queried nor updated. ALZ-16 indexing is deferred. Terraform provider and backend authentication and remote state access and ownership remain unverified. No infrastructure operations or Git writes were performed. Owner review remains outstanding before commit.
+No scope deviations. Stage 4 classifications for supporting reviews reflect the implementation activity they support. Commit history alone does not establish owner approval. Jira and ChatGPT sources were neither queried nor updated. ALZ-16 indexing is deferred. Terraform provider and backend authentication and remote state access and ownership remain unverified. No infrastructure operations or Git writes were performed. Owner review was outstanding at that checkpoint.
 
 ## ChatGPT review and owner confirmation
 
 ChatGPT reviewed the four indexing deliverables. As the owner reported, the index relied on historical review notes and missed approvals confirmed at later ChatGPT checkpoints. The owner confirmed approval of all six earlier reports.
 
-Rows 1–2 now use “Approved” in place of “Owner approved”. Rows 3–6 use “Approved” for the foundation, credential injection, local configuration and documentation reviews. Row 7 and this report remain “Pending project owner approval”. The index introduction now identifies the source of approval status. Historical reports retain their original checkpoint evidence.
+Rows 1–2 now use “Approved” in place of “Owner approved”. Rows 3–6 use “Approved” for the foundation, credential injection, local configuration and documentation reviews. At that checkpoint, row 7 and this report were “Pending project owner approval”. The index introduction now identifies the source of approval status. Historical reports retain their original checkpoint evidence.
 
 ## Final correction validation
 
