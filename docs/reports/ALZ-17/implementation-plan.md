@@ -1,14 +1,14 @@
 # ALZ-17 — Deploy Centralized Azure Key Vault
 
-**Workflow C · Stage 3 · Implementation planning · Awaiting owner review**
+**Workflow C · Stage 3 · Implementation planning · Approved by the project owner**
 
-This revision is an unstaged draft for owner review. Retain the approved plan permanently in Git under §19. Only this report revision is authorized. All commands below are future procedures requiring the relevant approvals. No deployment evidence is claimed.
+The project owner approved this plan and all 19 decisions (D01–D19) in Jira ALZ-17, comment 10246. The engineering reports are recorded in commit `93d2a1d`. Retain the approved plan permanently in Git under §19. All commands below are future procedures requiring the relevant approvals. No deployment evidence is claimed.
 
 ## 1. Executive summary
 
 Use one Management root twice. Prove the reusable vault in Development, verify owner access from the approved host, remove the temporary infrastructure under separate authorization, then initialize against independent Management state and deploy permanently. Keep all secret content outside Terraform. The most consequential review is the pairing of subscription, backend key, retention and purge protection before each first apply. A wrong pairing can leave a protected vault in the wrong subscription or propose destruction of the wrong resources.
 
-**Approved** means owner decisions D01–D19 (§21). **Verified** means local inspection or versioned source review as identified below. Implementation identifiers, command sequences and commit boundaries are **proposals** pending review. **Pending** means execution evidence or owner direction is required. Workflow C applies because this prepares an infrastructure implementation. Stage 3 ends with owner review. ALZ-16 operational readiness remains unverified.
+**Approved** covers the implementation plan and owner decisions D01–D19 (§21). **Verified** means local inspection or versioned source review as identified below. Plan approval does not authorize execution or Git changes. **Pending** means execution evidence or owner direction is required. Workflow C applies because this prepares an infrastructure implementation. Stage 3 concluded with owner approval. ALZ-16 operational readiness remains unverified.
 
 ## 2. Repository and documentation verification
 
@@ -454,4 +454,4 @@ Derived from the supplied approved decisions. All implementation evidence is pen
 | Access controls, deployment procedures and validation results documented | Compare READMEs, reports and tutorial with verified steps and effective access (§19) | Reviewed documentation, sanitized results, limitations and approved report references for Jira | Stage 7 documentation approval and owner approval before report commits |
 | Project owner review and acceptance completed | Reconcile criteria, outstanding issues, approvals, Git status and Jira evidence (§18–20) | Review record, accepted exceptions if any, final report and explicit acceptance record | Stage 6 implementation approval and Stage 8 final owner acceptance |
 
-**Stage 3 handoff** — Await owner review and explicit approval. No implementation, runtime validation or deployment has begun.
+**Stage 3 handoff** — The project owner approved the plan. Subsequent work remains subject to the separate checkpoints in §18.

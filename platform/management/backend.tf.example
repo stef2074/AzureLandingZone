@@ -1,0 +1,10 @@
+terraform {
+  backend "azurerm" {
+    # State stays in Management even when resources target Development.
+    subscription_id      = "<MANAGEMENT_SUBSCRIPTION_ID>"
+    resource_group_name  = "<AZURE_RESOURCE_GROUP_NAME>"
+    storage_account_name = "<AZURE_STORAGE_ACCOUNT_NAME>"
+    container_name       = "tfstate"
+    key                  = "platform-management-development.tfstate"
+  }
+}
