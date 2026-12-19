@@ -78,6 +78,24 @@ Follow these patterns consistently:
 
 ---
 
+## Secret Management
+
+Use Azure Key Vault for centralized storage and retrieval of credentials and secrets.
+
+Follow these principles:
+
+- Manage Azure Key Vault infrastructure through Terraform.
+- Manage secret values independently of Terraform to prevent their inclusion in Terraform state.
+- Use Azure RBAC for authorization.
+- Grant identities only the permissions required for their responsibilities.
+- Prefer Managed Identity or Workload Identity Federation for automated secret retrieval where supported.
+- Restrict network access to authorized clients.
+- Never expose secret values in source code, configuration files, command output, logs, or documentation.
+- Use non-sensitive dummy secrets when validating secret storage and retrieval.
+- Obtain explicit project owner authorization before modifying credentials, permissions, or secret protection settings.
+
+---
+
 ## Resource References
 
 - When a Terraform resource depends on another managed resource, reference the managed resource rather than repeating its input variables.

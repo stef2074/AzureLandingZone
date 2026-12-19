@@ -33,6 +33,36 @@ Tenant Root
 
 ---
 
+## Platform Management
+
+The Management subscription hosts shared platform services that support the operation and security of the Azure Landing Zone.
+
+### Centralized Azure Key Vault
+
+Azure Key Vault provides centralized, secure storage and retrieval of credentials and secrets used by authorized platform services and automation.
+
+The permanent deployment uses the following configuration:
+
+| Setting | Configuration |
+|---|---|
+| Subscription | Management |
+| Resource Group | `rg-security` |
+| Azure region | East US 2 |
+| SKU | Standard |
+| Authorization | Azure RBAC |
+| Soft delete | Enabled |
+| Purge protection | Enabled |
+
+Azure Key Vault infrastructure is managed through Terraform using a reusable module. Secret values are managed independently of Terraform to prevent their inclusion in Terraform state.
+
+Access is restricted to authorized identities following the principle of least privilege.
+
+The implementation is initially deployed and validated in the Development subscription using independent Terraform state. Purge protection is disabled for the temporary deployment to support authorized cleanup.
+
+Following successful validation and approved cleanup, the permanent Azure Key Vault is deployed in the Management subscription using the same reusable Terraform configuration.
+
+---
+
 ## Platform Connectivity
 
 The Connectivity subscription hosts the Hub Virtual Network that provides the centralized networking foundation for the Azure Landing Zone. Workload virtual machines are hosted in Landing Zone subscriptions, not in the Connectivity subscription.
@@ -120,6 +150,7 @@ AzureLandingZone/
 │       └── github-oidc/
 │
 ├── modules/
+│   └── key-vault/
 ├── shared/
 ├── docs/
 │   ├── architecture.md
@@ -403,6 +434,24 @@ Rationale:
 - Preserves existing infrastructure and independent Terraform state boundaries.
 
 Implementation and validation remain pending under ALZ-16.
+
+---
+
+### Decision 015
+
+Centralized credential and secret management uses Azure Key Vault in the Management subscription.
+
+Azure Key Vault infrastructure is defined using a reusable Terraform module that receives environment-specific configuration through variables.
+
+Secret values are managed independently of Terraform.
+
+Rationale:
+
+- Centralizes credential and secret management.
+- Separates shared platform services from application workloads.
+- Supports least-privilege access through Azure RBAC.
+- Prevents secret values from being stored in Terraform state.
+- Enables reuse of the Azure Key Vault module across subscriptions and deployments.
 
 ---
 

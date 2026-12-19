@@ -38,6 +38,7 @@ This repository is under active development. Features are implemented incrementa
 ### In Progress
 
 - Standardized development workflow and integration readiness (ALZ-16), including the dedicated Docker Sandbox, Terraform, Azure CLI, Azure MCP Server, and Jira and GitHub integration.
+- Centralized Azure Key Vault (ALZ-17)
 
 ### Planned
 - JobAssistant GitHub Actions CI/CD deployment workflow
@@ -59,6 +60,7 @@ AzureLandingZone/
 │   └── development/       Development Landing Zone
 ├── management-groups/     Management Group hierarchy
 ├── modules/               Reusable Terraform modules
+│   └── key-vault/         Azure Key Vault
 ├── platform/              Platform infrastructure
 │   ├── connectivity/      Hub networking
 │   ├── management/        Shared management resources
