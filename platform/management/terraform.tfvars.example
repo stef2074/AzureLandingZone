@@ -1,18 +1,18 @@
 target_subscription_id = "<DEVELOPMENT_SUBSCRIPTION_ID>"
-resource_group_name    = "rg-security-test"
 location               = "eastus2"
+resource_group_name    = "rg-security-test"
 
-key_vault_name             = "kv-alz-test"
-sku_name                   = "standard"
-rbac_authorization_enabled = true
-soft_delete_retention_days = 7
-purge_protection_enabled   = false
+key_vault_name                    = "kv-alz-test"
+key_vault_service_tier            = "standard"
+role_based_access_control_enabled = true
+soft_delete_retention_days        = 7
+purge_protection_enabled          = false
 
-public_network_access_enabled           = true
-network_acls_default_action             = "Deny"
-network_acls_bypass                     = "None"
-network_acls_ip_rules                   = ["<APPROVED_PUBLIC_IPV4>/32"]
-network_acls_virtual_network_subnet_ids = []
+public_network_access_enabled                     = true
+network_access_control_default_action             = "Deny"
+network_access_control_bypass                     = "None"
+network_access_control_ipv4_address_rules         = ["<APPROVED_PUBLIC_IPV4>/32"]
+network_access_control_virtual_network_subnet_ids = []
 
 owner_principal_id         = "<OWNER_PRINCIPAL_ID>"
 owner_role_definition_name = "Key Vault Secrets Officer"

@@ -23,7 +23,7 @@ Future development workloads, such as Virtual Machines, App Services, Azure Kube
 
 Before running Terraform:
 
-- Ensure your Azure account has the required permissions for the Development subscription.
+- Ensure your Azure account has the required permissions for the Development and Connectivity subscriptions to deploy networking resources and configure cross-subscription VNet peering.
 - Ensure the Platform Connectivity deployment has been successfully deployed.
 - Authenticate to Azure:
 

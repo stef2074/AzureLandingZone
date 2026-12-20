@@ -1,3 +1,5 @@
+# Connectivity
+
 variable "connectivity_subscription_id" {
   description = "Azure subscription ID used for the Connectivity subscription."
   type        = string
