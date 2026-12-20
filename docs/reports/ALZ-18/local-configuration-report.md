@@ -1,4 +1,4 @@
-# ALZ-17 — Local configuration preparation
+# ALZ-18 — Local configuration preparation
 
 **Current status** — Increment 2B local checks passed. Owner review pending. See [§10](#10-consolidated-checkpoint). Sections 1–9 preserve earlier findings.
 
@@ -84,7 +84,7 @@ The workspace, branch, HEAD and Git version matched §1. The existing untracked 
 
 ### Verification and blockers
 
-- The [ALZ-16 assessment](../ALZ-16/ALZ-16-terraform-credential-assessment.md) records owner-verified host injection for ARM and Storage. The reviewed material does not specify the established ARM request marker. The sandbox configuration permits the ARM destination but does not establish the request format. No Azure request was attempted pending confirmation of the existing client and non-secret marker.
+- The ALZ-16 assessment (local-only `docs/reports/ALZ-16/ALZ-16-terraform-credential-assessment.md`) records owner-verified host injection for ARM and Storage. The reviewed material does not specify the established ARM request marker. The sandbox configuration permits the ARM destination but does not establish the request format. No Azure request was attempted pending confirmation of the existing client and non-secret marker.
 - Both subscription IDs and their tenant relationship remain unverified. Confirm that Management contains resource group `<bootstrap-resource-group>`, storage account `<storage-account>` and container `tfstate` using ARM metadata only. The container name is already configured.
 - Matching the owner to a user in the target tenant requires independent identity evidence. The authenticated caller alone cannot establish ownership. ALZ-16 provides no evidence of Microsoft Graph access.
 - Verify public IPv4 egress separately for the sandbox secret operations and the owner workstation retrieval path, accounting for proxies, VPNs and NAT. Owner confirmation is pending. Use one rule per unique approved address with a /32 prefix.

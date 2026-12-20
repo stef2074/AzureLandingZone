@@ -1,4 +1,4 @@
-# ALZ-17 — Repository Analysis Report
+# ALZ-18 — Repository Analysis Report
 
 **Workflow C — Implementation, Stage 2 — Repository Analysis**
 
@@ -10,7 +10,7 @@
 
 The repository supports the proposed architecture for a reusable Azure Key Vault module and centralized deployment. The proposed root, `platform/management/`, contains only ignored desktop metadata. The proposed child module directory, `modules/key-vault/`, is empty. No existing Terraform deployment was found managing Key Vault or using `platform-management.tfstate`.
 
-ALZ-17 would introduce the repository’s first reusable Terraform child module. The two main planning issues are the inconsistent AzureRM provider versions across roots and the need to isolate temporary Development state from permanent Management state. Azure resource ownership and remote state contents remain unverified.
+ALZ-18 would introduce the repository’s first reusable Terraform child module. The two main planning issues are the inconsistent AzureRM provider versions across roots and the need to isolate temporary Development state from permanent Management state. Azure resource ownership and remote state contents remain unverified.
 
 The analysis was read-only. This file was saved separately at the project owner’s request.
 
@@ -360,7 +360,7 @@ The [module documentation standard](../../engineering-principles.md#module-docum
 
 ### 4.3 Existing ownership
 
-| Deployment | Responsibility | ALZ-17 conflict |
+| Deployment | Responsibility | ALZ-18 conflict |
 |---|---|---|
 | [Bootstrap](../../../bootstrap/) | Backend infrastructure | None identified |
 | [Management Groups](../../../management-groups/) | Hierarchy and subscription placement | None identified |

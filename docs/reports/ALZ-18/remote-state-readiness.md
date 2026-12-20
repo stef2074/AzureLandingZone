@@ -1,4 +1,4 @@
-# ALZ-17 — Remote state readiness
+# ALZ-18 — Remote state readiness
 
 Workflow C, Stage 4, Increment 2C · Approved
 
@@ -29,7 +29,7 @@ No live object, retained deleted entry, snapshot, version or prefix-sharing work
 
 Python compared literal account, container and key values across all eight local `backend.tf` files. Only Management matched the tuple. A tracked Terraform search found the temporary key only in the Management example. No local state or backend cache was visible at the Management root. This check excludes runtime overrides, other repositories and concurrent sessions.
 
-The proxy supplied authorization for Storage REST. As the [ALZ-16 Terraform assessment](../ALZ-16/ALZ-16-terraform-credential-assessment.md) explains, header substitution supplies no Terraform login session. Backend credential acquisition, provider authentication, existing state reads, writes and locking remain unverified. No Terraform commands, permission changes, credential changes or Azure mutations occurred.
+The proxy supplied authorization for Storage REST. As the ALZ-16 Terraform assessment (local-only `docs/reports/ALZ-16/ALZ-16-terraform-credential-assessment.md`) explains, header substitution supplies no Terraform login session. Backend credential acquisition, provider authentication, existing state reads, writes and locking remain unverified. No Terraform commands, permission changes, credential changes or Azure mutations occurred.
 
 ## Review checkpoint
 

@@ -1,4 +1,4 @@
-# ALZ-17 — Docker Sandbox credential injection review
+# ALZ-18 — Docker Sandbox credential injection review
 
 **Current status** — ARM configuration reads succeeded. See [Increment 2B](#increment-2b-resumption) for the restored bindings and verified syntax. Earlier blockers are historical.
 
@@ -12,24 +12,24 @@ No Azure requests, authentication experiments, credential retrieval or sandbox c
 
 ## Historical authentication mechanism
 
-The [ALZ-16 credential assessment](../ALZ-16/ALZ-16-credential-assessment.md#L24) describes host Azure CLI authentication and Docker Sandbox HTTPS header substitution. The client supplies a non-secret Authorization header value. For a matching destination and header, the host proxy replaces the marker with the appropriate bearer credential before forwarding the request. The client does not need the real token. ARM and Blob Storage require separate token audiences and destination rules.
+The ALZ-16 credential assessment (local-only `docs/reports/ALZ-16/ALZ-16-credential-assessment.md#L24`) describes host Azure CLI authentication and Docker Sandbox HTTPS header substitution. The client supplies a non-secret Authorization header value. For a matching destination and header, the host proxy replaces the marker with the appropriate bearer credential before forwarding the request. The client does not need the real token. ARM and Blob Storage require separate token audiences and destination rules.
 
-The [Terraform credential assessment](../ALZ-16/ALZ-16-terraform-credential-assessment.md#L9) records owner-reported successful ARM and Storage tests with Docker Sandboxes 0.55.0, Azure CLI 2.94.1 and no sandbox CLI session. This later evidence supplements the pending checks in [Docker Sandbox documentation](../../docker-sandbox.md). It establishes neither the client used for those tests nor current permissions, a local Azure login or Terraform authentication.
+The Terraform credential assessment (local-only `docs/reports/ALZ-16/ALZ-16-terraform-credential-assessment.md#L9`) records owner-reported successful ARM and Storage tests with Docker Sandboxes 0.55.0, Azure CLI 2.94.1 and no sandbox CLI session. This later evidence supplements the pending checks in [Docker Sandbox documentation](../../docker-sandbox.md). It establishes neither the client used for those tests nor current permissions, a local Azure login or Terraform authentication.
 
 ## Current sandbox evidence
 
 | Observation | What it establishes |
 |---|---|
-| [sbxenv.yaml](../../../sbxenv.yaml) declares a post-create allowance for `management.azure.com:443` | ARM network access is configured for creation. Effective host policy was unavailable. The file contains no Azure injection binding or explicit Storage allowance. |
+| Local-only `sbxenv.yaml` declares a post-create allowance for `management.azure.com:443` | ARM network access is configured for creation. Effective host policy was unavailable. The file contains no Azure injection binding or explicit Storage allowance. |
 | HTTPS proxy variable names are present | Proxy settings exist. Their presence cannot confirm credential substitution. |
-| [Azure tools kit](../../../.sbx/azure-tools/azure-tools.yaml) specifies Azure CLI 2.94.1 | The build definition supplies tooling. It contains no Azure marker definition. |
-| The configured read-only workspace directory `/dev/shm/alz-secrets-test` exists | Only directory presence was checked. The [secret delivery assessment](../ALZ-16/ALZ-16-secret-delivery-assessment.md) distinguishes file delivery from proxy injection. |
+| Azure tools kit (local-only `.sbx/azure-tools/azure-tools.yaml`) specifies Azure CLI 2.94.1 | The build definition supplies tooling. It contains no Azure marker definition. |
+| The configured read-only workspace directory `/dev/shm/alz-secrets-test` exists | Only directory presence was checked. The secret delivery assessment (local-only `docs/reports/ALZ-16/ALZ-16-secret-delivery-assessment.md`) distinguishes file delivery from proxy injection. |
 | No authentication helper was identified in the repository or inspected guest script locations. No Azure-specific marker variable name was identified. | The original helper and literal markers could not be recovered locally. Host scripts were outside the inspection. |
 | The `sbx` management CLI was unavailable in the guest, including a login shell | Active host bindings could not be listed from this environment. |
 
 ## Non-secret request syntax
 
-The [ALZ-16 proposed REST procedure](../ALZ-16/ALZ-16-credential-assessment.md#L38) translates to the following **unexecuted template** for listing subscriptions. The angle-bracketed text represents the entire configured header value. It is not a known marker. Whether the client must include a literal `Bearer ` prefix remains unverified.
+The ALZ-16 proposed REST procedure (local-only `docs/reports/ALZ-16/ALZ-16-credential-assessment.md#L38`) translates to the following **unexecuted template** for listing subscriptions. The angle-bracketed text represents the entire configured header value. It is not a known marker. Whether the client must include a literal `Bearer ` prefix remains unverified.
 
 ```sh
 az rest --method GET --url 'https://management.azure.com/subscriptions?api-version=2022-12-01' --skip-authorization-header --headers 'Authorization=<configured non-secret ARM header value>' --output none
@@ -39,7 +39,7 @@ For a subscription-scoped request, include the approved subscription ID explicit
 
 ## Outstanding blockers
 
-The [ALZ-17 local configuration report](local-configuration-report.md#L85) independently records the missing ARM marker. Resolving the gap requires existing host-side, non-secret rule metadata for sandbox `alz` showing whether each binding remains enabled, its destination and its exact expected header syntax. The original sanitized helper or test instructions could also establish the client and marker format. A historical helper alone cannot establish current binding status.
+The [ALZ-18 local configuration report](local-configuration-report.md#L85) independently records the missing ARM marker. Resolving the gap requires existing host-side, non-secret rule metadata for sandbox `alz` showing whether each binding remains enabled, its destination and its exact expected header syntax. The original sanitized helper or test instructions could also establish the client and marker format. A historical helper alone cannot establish current binding status.
 
 Until that evidence is available, both continued operation and removal remain unconfirmed. No repeat authentication experiment is needed to inspect the rule definitions.
 
@@ -89,6 +89,6 @@ sbx secret ls
 
 ### Increment 2B decision and review
 
-Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-17 deployment plan and execution boundaries unchanged.
+Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-18 deployment plan and execution boundaries unchanged.
 
 The owner-supplied command history supersedes the reconstructions. Earlier inspection findings and the unexecuted template above remain historical evidence. This pass checked Docker documentation and preserved the verified ARM example without replaying it. No registration, removal, authentication test or state access occurred. See the [configuration checks and remaining inputs](local-configuration-report.md#8-increment-2b-completion-review) for environment, documentation access limits and verification. Owner review pending.

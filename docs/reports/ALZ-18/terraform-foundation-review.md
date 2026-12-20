@@ -1,4 +1,4 @@
-# ALZ-17 — Terraform foundation consistency review
+# ALZ-18 — Terraform foundation consistency review
 
 **Status** — Correction package approved and implemented. Results await project owner review.
 
@@ -14,7 +14,7 @@ Workflow A was used for a read-only comparison of the eight new files in [platfo
 - [landing-zones/development/](../../../landing-zones/development/)
 - [applications/jobassistant/development/](../../../applications/jobassistant/development/)
 
-The review used the [engineering principles](../../engineering-principles.md) and [ALZ-17 implementation plan](implementation-plan.md), including decisions D01–D19. The local checkout was on branch `feature/ALZ-17-deploy-centralized-key-vault` at `93d2a1d`. The Management files were untracked. Line references describe the reviewed working tree.
+The review used the [engineering principles](../../engineering-principles.md) and [ALZ-18 implementation plan](implementation-plan.md), including decisions D01–D19. The local checkout was on branch `feature/ALZ-17-deploy-centralized-key-vault` at `93d2a1d`. The Management files were untracked. Line references describe the reviewed working tree.
 
 ## 2. File-by-file assessment
 
@@ -77,13 +77,13 @@ The reference READMEs introduce prerequisites with a short sentence, use individ
 - Introduce the prerequisite list with a short sentence.
 - Separate independent verification activities into individual bullets.
 - Move local template preparation instructions into Prerequisites.
-- Preserve all ALZ-17 authorization and security requirements.
+- Preserve all ALZ-18 authorization and security requirements.
 
 ### 3.5 `README.md` — Deployment
 
 The reference READMEs provide an ordered deployment procedure with clearly separated commands. Lines 15–32 combine configuration guidance, a phase matrix, security controls, authorization requirements and lifecycle considerations.
 
-Retain the phase matrix and organize the remaining material into an ordered procedure with descriptive subsections. Avoid copying the unrestricted deployment command sequence because ALZ-17 requires additional authorization checkpoints.
+Retain the phase matrix and organize the remaining material into an ordered procedure with descriptive subsections. Avoid copying the unrestricted deployment command sequence because ALZ-18 requires additional authorization checkpoints.
 
 ### 3.6 `README.md` — Terraform State
 
@@ -100,9 +100,9 @@ Include both keys in Terraform State and preserve the state isolation and reconf
 
 Project documentation must distinguish approved decisions from proposed implementation details. Line 30 calls the linked document the **approved plan**, while the committed plan's opening section describes a draft for owner review.
 
-Use the neutral wording `ALZ-17 implementation plan` until the documented approval status is reconciled or independently confirmed. This documentation discrepancy does not invalidate the explicitly recorded approved decisions D01–D19.
+Use the neutral wording `ALZ-18 implementation plan` until the documented approval status is reconciled or independently confirmed. This documentation discrepancy does not invalidate the explicitly recorded approved decisions D01–D19.
 
-## 4. Intentional ALZ-17 deviations and preserved conventions
+## 4. Intentional ALZ-18 deviations and preserved conventions
 
 | File | Existing convention | Management implementation | Justification |
 |---|---|---|---|
@@ -125,7 +125,7 @@ Use the neutral wording `ALZ-17 implementation plan` until the documented approv
 |---|---|
 | Filenames | All eight follow established conventions. |
 | Variable naming | Consistent snake_case and approved input contract. |
-| Variable ordering | Consistent with the ALZ-17 input contract. Reference templates vary in location and resource group ordering. |
+| Variable ordering | Consistent with the ALZ-18 input contract. Reference templates vary in location and resource group ordering. |
 | Variable descriptions | Follow the established description-before-type convention. |
 | Indentation | Consistent two-space HCL indentation. |
 | Assignment alignment | Consistent except for the template grouping issue in §3. |

@@ -1,8 +1,8 @@
-# ALZ-17 — Deploy Centralized Azure Key Vault
+# ALZ-18 — Deploy Centralized Azure Key Vault
 
 **Workflow C · Stage 3 · Implementation planning · Approved by the project owner**
 
-The project owner approved this plan and all 19 decisions (D01–D19) in Jira ALZ-17, comment 10246. The engineering reports are recorded in commit `93d2a1d`. Retain the approved plan permanently in Git under §19. All commands below are future procedures requiring the relevant approvals. No deployment evidence is claimed.
+The project owner approved this plan and all 19 decisions (D01–D19) in original Jira comment 10246, now preserved in ALZ-18 comment 10252. The engineering reports are recorded in commit `93d2a1d`. Retain the approved plan permanently in Git under §19. All commands below are future procedures requiring the relevant approvals. No deployment evidence is claimed.
 
 ## 1. Executive summary
 
@@ -17,6 +17,8 @@ Use one Management root twice. Prove the reusable vault in Development, verify o
 Read-only inspection in Docker Sandbox `alz` confirmed the direct workspace and Git root `/home/stef/Code/AzureLandingZone`, Git 2.47.3, branch `feature/ALZ-17-deploy-centralized-key-vault` and HEAD `6e50c66` (ALZ-17: Establish standardized engineering reporting conventions). Git history and the commit summary show only documentation changes since its parent `2c97eb9` in AGENTS.md, README.md, architecture, engineering principles and project instructions. No intervening Terraform changes.
 
 Before revision, Git status showed no tracked changes or conflicts. The only untracked files were `docs/reports/ALZ-17/implementation-plan.md`, `docs/reports/ALZ-17/repository-analysis.md` and `sbxenv.yaml`. Directory listing confirmed only ignored `.directory` in the Management root and an empty child directory. These local checks establish no cloud, backend or ALZ-16 readiness.
+
+The [implementation plan](implementation-plan.md) and [repository analysis](repository-analysis.md) now reside in `docs/reports/ALZ-18/`.
 
 ### Historical Stage 3 inspection
 
@@ -394,7 +396,7 @@ Use purpose, Resources, Prerequisites, Deployment and Terraform State in both RE
 
 ### Permanent engineering records
 
-Follow [Engineering Reports](../../engineering-principles.md#engineering-reports) and [Report File Management](../../../AGENTS.md#11-report-file-management). Keep applicable Workflow C reports as Markdown in `docs/reports/ALZ-17/` with lowercase, hyphen-separated filenames and no repeated issue key. Preserve findings, decisions and rationale, approvals, deviations, limitations and sanitized validation evidence. Distinguish proposed work from observed results. Obtain owner review and explicit approval before committing each report. Retain approved reports permanently in version control, preserve their history and reference them in Jira ALZ-17 through an authorized update. Exclude temporary working notes and sensitive information.
+Follow [Engineering Reports](../../engineering-principles.md#engineering-reports) and [Report File Management](../../../AGENTS.md#11-report-file-management). Keep applicable Workflow C reports as Markdown in `docs/reports/ALZ-18/` with lowercase, hyphen-separated filenames and no repeated issue key. Preserve findings, decisions and rationale, approvals, deviations, limitations and sanitized validation evidence. Distinguish proposed work from observed results. Obtain owner review and explicit approval before committing each report. Retain approved reports permanently in version control, preserve their history and reference them in Jira ALZ-18 through an authorized update. Exclude temporary working notes and sensitive information.
 
 ### Implementation tutorial and handoff
 
@@ -407,12 +409,12 @@ Prepare PR Summary, Changes and Validation, Jira closing evidence and approved p
 | Commit message | Content after successful review |
 |---|---|
 | ALZ-17: Record repository analysis and implementation plan | Approved `repository-analysis.md` and `implementation-plan.md` under §19, after addressing §17 with the owner |
-| ALZ-17: Initialize the Management deployment root | Standard foundation, sanitized templates, initial README and verified root lock |
-| ALZ-17: Manage the security Resource Group | Root group with reviewed plan |
-| ALZ-17: Deploy a reusable RBAC-enabled Key Vault | Child, documentation, root invocation and outputs |
-| ALZ-17: Assign vault-scoped secret management to the project owner | Root assignment and associated documentation |
-| ALZ-17: Document verified deployment and recovery procedures | Approved final documentation and tutorial at the agreed location |
-| ALZ-17: Record validation and implementation results | Approved `validation-report.md`, `implementation-review.md` and `implementation-report.md` as applicable under §19 |
+| ALZ-18: Initialize the Management deployment root | Standard foundation, sanitized templates, initial README and verified root lock |
+| ALZ-18: Manage the security Resource Group | Root group with reviewed plan |
+| ALZ-18: Deploy a reusable RBAC-enabled Key Vault | Child, documentation, root invocation and outputs |
+| ALZ-18: Assign vault-scoped secret management to the project owner | Root assignment and associated documentation |
+| ALZ-18: Document verified deployment and recovery procedures | Approved final documentation and tutorial at the agreed location |
+| ALZ-18: Record validation and implementation results | Approved `validation-report.md`, `implementation-review.md` and `implementation-report.md` as applicable under §19 |
 
 Owner reviews explicit paths and diffs before staging. Commit only reviewed, approved paths. Exclude unrelated work, drafts, local values and saved Terraform plans. Provide exact path-specific Git commands later against the actual approved changes. No push, PR, merge or Jira change in Stage 3.
 
@@ -444,7 +446,7 @@ Derived from the supplied approved decisions. All implementation evidence is pen
 
 ## 22. Jira acceptance criteria traceability
 
-**Jira ALZ-17** is authoritative. ChatGPT supplied the five criteria below from the issue through the owner’s revision request. Codex has not independently retrieved Jira evidence. Reconcile the wording with ALZ-17 before implementation and refer differences to the owner. All results and acceptance remain pending.
+**Jira ALZ-18** is authoritative. ChatGPT supplied the five criteria below from the issue through the owner’s revision request. Codex has not independently retrieved Jira evidence. Reconcile the wording with ALZ-18 before implementation and refer differences to the owner. All results and acceptance remain pending.
 
 | Criterion | Planned validation | Required sanitized evidence | Owner checkpoint |
 |---|---|---|---|

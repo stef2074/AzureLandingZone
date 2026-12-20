@@ -442,7 +442,7 @@ Implementation and validation remain pending under ALZ-16.
 
 Centralized credential and secret management uses Azure Key Vault in the Management subscription.
 
-Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-17 deployment plan and execution boundaries unchanged. See the [sandbox procedure](docker-sandbox.md#dynamic-host-credential-injection) for scope and limitations.
+Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-18 deployment plan and execution boundaries unchanged. See the [sandbox procedure](docker-sandbox.md#dynamic-host-credential-injection) for scope and limitations.
 
 Azure Key Vault infrastructure is defined using a reusable Terraform module that receives environment-specific configuration through variables.
 

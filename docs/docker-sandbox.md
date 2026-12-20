@@ -66,9 +66,9 @@ Create the dedicated sandbox named `alz`, associate it with the repository, conf
 
 ### Dynamic host credential injection
 
-Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-17 deployment plan and execution boundaries unchanged.
+Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-18 deployment plan and execution boundaries unchanged.
 
-The [ALZ-17 review](reports/ALZ-17/credential-injection-review.md) records the verified credential injection mechanism and its operational limitations.
+The [ALZ-18 review](reports/ALZ-18/credential-injection-review.md) records the verified credential injection mechanism and its operational limitations.
 
 #### Host registration commands
 

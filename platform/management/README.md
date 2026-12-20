@@ -42,7 +42,7 @@ The templates form the Temporary Development pair. Obtain separate authorization
 
 ## Deployment
 
-Follow the [approved plan](../../docs/reports/ALZ-17/implementation-plan.md) for separate validation, deployment, permission and cleanup approvals. Repeat the applicable steps for each phase.
+Follow the [approved plan](../../docs/reports/ALZ-18/implementation-plan.md) for separate validation, deployment, permission and cleanup approvals. Repeat the applicable steps for each phase.
 
 ### 1. Verify the phase
 

@@ -38,7 +38,7 @@ This repository is under active development. Features are implemented incrementa
 ### In Progress
 
 - Standardized development workflow and integration readiness (ALZ-16), including the dedicated Docker Sandbox, Terraform, Azure CLI, Azure MCP Server, and Jira and GitHub integration.
-- Centralized Azure Key Vault (ALZ-17)
+- Centralized Azure Key Vault (ALZ-18)
 
 ### Planned
 - JobAssistant GitHub Actions CI/CD deployment workflow

@@ -1,10 +1,10 @@
-# ALZ-17 — Engineering report index implementation
+# ALZ-18 — Engineering report index implementation
 
 **Approved** · Workflow C — Implementation · Report index standardization
 
 ## Preflight and objective
 
-Standardize the engineering report index and apply it to [ALZ-17](README.md) in one documentation increment. Workflow C applies because this changes repository standards and creates permanent documentation for review.
+Standardize the engineering report index and apply it to [ALZ-18](README.md) in one documentation increment. Workflow C applies because this changes repository standards and creates permanent documentation for review.
 
 The local `alz` sandbox ran Codex CLI 0.177.4 as `agent` with Git 2.47.3 and Python 3.14.11 in `/home/stef/Code/AzureLandingZone`. The active session allowed local reads and edits. Git inspection was read-only. No external access or infrastructure tooling was needed.
 
@@ -18,6 +18,8 @@ The local `alz` sandbox ran Codex CLI 0.177.4 as `agent` with Git 2.47.3 and Pyt
 | `docs/engineering-principles.md` | Modified | Extended Engineering Reports with the index location, reading order, links, metadata, dependencies, maintenance and owner approval before commit. |
 | `docs/reports/ALZ-17/README.md` | Created | Added the Jira reference, workflow, seven ordered reports, dependencies, supersession notes and maintenance procedure. |
 | `docs/reports/ALZ-17/report-index-implementation.md` | Created | Recorded this increment, its evidence, source hashes and outstanding review. |
+
+The [index](README.md) and [implementation record](report-index-implementation.md) now reside in `docs/reports/ALZ-18/`.
 
 ## Index and consistency review
 
