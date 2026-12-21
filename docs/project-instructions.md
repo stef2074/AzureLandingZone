@@ -49,9 +49,9 @@ Obtain checkpoint approvals. Do not expand scope, add dependencies, refactor unr
 
 ## Sandbox and Integration Readiness
 
-Use the dedicated Docker sandbox and container for ALZ development: Terraform initialization, formatting, validation, planning, authorized deployment and Azure verification. No automatic host development fallback.
+Use Docker Sandbox `alz` for development, Terraform and Azure verification. ALZ-16 readiness remains pending. Verify tools, providers, authentication, network and remote state before use. Reuse evidence.
 
-ALZ-16 establishes sandbox `alz` for the AzureLandingZone repository. Verify Codex, Git, Terraform CLI, Azure CLI, Azure MCP Server, required providers, authentication, remote state access and network readiness before dependent execution. Reuse verified readiness evidence. Sandbox readiness remains pending.
+ALZ-17 uses `alz-17` for documentation only. [Decision 016](architecture.md#decision-016) covers owner-local Python, YAML, Konsole, KeePassXC and KWallet service principal authentication through a temporary Development plan in `platform/management`. No apply, host fallback or sandbox Azure authorization follows.
 
 Use Azure MCP Server initially for read-only discovery with least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host inspection and explicitly authorized sandbox lifecycle management are permitted. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document setup and lifecycle procedures in `docs/docker-sandbox.md`.
 
@@ -65,7 +65,7 @@ Follow documented architecture. Deployments own infrastructure; modules define r
 
 Separate environment-specific values from Terraform configuration. Reference managed resources directly for dependencies. Use descriptive identifiers and established naming. Comments explain why, not what. Avoid speculative abstractions and dependencies.
 
-Protect Terraform state, plans, local variable files, credentials and tokens. Do not commit secrets or expose them in reports, logs or command output. Use approved authentication and least-privilege access. Preserve existing OIDC federation and security controls. Do not bypass sandbox, network or access restrictions.
+Protect Terraform state, plans, local variable files, credentials and tokens. Do not commit secrets or expose them in reports, logs or command output. Use approved authentication mechanisms and least privilege. Preserve centralized Key Vault, managed identity, OIDC federation and security controls. Do not bypass sandbox, network or access restrictions.
 
 Verify deployment root, target subscription, identity and backend before infrastructure operations. Review the execution plan, including replacements, deletions, security implications, disruption, costs and recovery considerations. Obtain explicit owner authorization before applying persistent infrastructure changes, credential or permission changes, destructive operations or operations with financial consequences. Plan approval is not deployment authorization.
 
@@ -87,8 +87,8 @@ Prepare pull request content with **Summary**, **Changes** and **Validation**, d
 
 ## Documentation and Instruction Maintenance
 
-Maintain accurate in-scope Markdown and historical records. Base tutorials on verified results. Use implementation plans/reports for implementation; concise evidence records for research and experiments.
+Maintain accurate in-scope Markdown and historical records. Use `docs/tutorials/` for verified tutorials. Use implementation plans/reports for implementation; concise evidence records for research and experiments.
 
 Retain approved engineering reports permanently in Git under `docs/reports/<WORK-ITEM-ID>/`. Follow `AGENTS.md` and `docs/engineering-principles.md`. Obtain owner approval before committing reports, reference them in the corresponding Jira work item, and use them as source material for tutorials.
 
-Synchronize ChatGPT sources with approved repository docs. Obtain owner approval for changes to `AGENTS.md` or these instructions. Preserve the master agent template. Clarify undefined conventions, including tutorial organization, when relevant.
+Synchronize ChatGPT sources with approved repository docs. Obtain owner approval for changes to `AGENTS.md` or these instructions. Preserve the master agent template. Clarify undefined conventions.

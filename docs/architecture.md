@@ -121,7 +121,7 @@ Terraform owns infrastructure deployment. Azure CLI supports authorized Azure op
 
 Shared workspace changes may affect persistent host files. Host inspection and explicitly authorized sandbox lifecycle operations are permitted, but host-based development execution is not an automatic fallback. Existing Azure infrastructure and Terraform state must be preserved during readiness validation.
 
-See `docs/engineering-principles.md` for engineering standards and the planned `docs/docker-sandbox.md` for configuration and lifecycle procedures.
+See `docs/engineering-principles.md` for engineering standards and [the sandbox guide](docker-sandbox.md) for configuration and lifecycle procedures.
 
 ---
 
@@ -458,6 +458,25 @@ Rationale:
 
 ---
 
+### Decision 016
+
+See the [local Terraform authentication tutorial](tutorials/terraform-keepassxc-authentication.md) for the workstation configuration and owner validation record.
+
+The owner verified local Terraform authentication from Konsole on Fedora KDE Plasma. A Python launcher reads YAML configuration without an interactive menu. Through the existing KDE Secret Service provider, `secret-tool` retrieves the database password from KWallet. Interactive database unlock requires explicit configuration and never runs automatically on failure. Python uses `keepassxc-cli` to read the dedicated Microsoft Entra service principal credentials from the KeePassXC Automation database without displaying values.
+
+| Purpose | Verified scope |
+| --- | --- |
+| AzureRM resources | Contributor on the Development subscription |
+| Remote state | Storage Blob Data Contributor on the Management `tfstate` container |
+
+The launched shell and its children receive the credentials. This session sets `ARM_USE_AZUREAD=true` for the backend and disables other authentication paths with `ARM_USE_CLI=false`, `ARM_USE_MSI=false` and `ARM_USE_OIDC=false`. Entra Blob authorization permits state access without Management subscription Contributor. The container role permits changes across state keys. Independent keys separate deployments but do not isolate their permissions.
+
+**Rationale.** This gives the owner a dedicated local identity independent of an Azure CLI session. KWallet supplies the database password within the owner session. Limiting inheritance reduces credential exposure, although trusted child processes can still read the secret. Centralized secrets remain in the scope of Decision 015. Prefer managed identity or workload identity federation for automation and retain JobAssistant GitHub Actions OIDC.
+
+**Limits.** The owner verified initialization, validation, locking and release, a non-deploying plan and isolation after exit for `platform/management` targeting temporary Development with the existing Management backend. No apply or state migration occurred. This exception grants no ongoing host fallback, permanent Management deployment or sandbox authentication. Decision 014 remains the standard. ALZ-16 readiness is pending.
+
+---
+
 ## Future Enhancements
 
 Possible future additions include:
@@ -477,7 +496,7 @@ Possible future additions include:
 
 ## Terraform Authentication
 
-Initial local Terraform execution used Azure CLI authentication. Development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. ARM metadata reads through host injection succeeded. Broader tooling, network access, Terraform authentication and remote state readiness remain pending verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
+[Decision 016](#decision-016) covers the owner-operated local workflow. The `alz-17` sandbox is restricted to ALZ-17 documentation. Standard development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. ARM metadata reads through host injection succeeded. In `alz`, broader tooling, network access, Terraform authentication and remote state readiness remain pending verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
@@ -486,7 +505,8 @@ JobAssistant GitHub Actions authentication uses Microsoft Entra Workload Identit
 Authentication strategy:
 
 ```text
-Sandbox Development           -> ARM reads verified, Terraform authentication pending
+Owner-local Terraform         -> Dedicated service principal, Decision 016 limits
+Sandbox Development           -> Scoped ARM and Blob REST reads, Terraform pending
 Azure MCP Server discovery    -> Read-only access; identity pending approval and verification
 Azure-hosted automation       -> Managed Identity
 GitHub Actions                -> Workload Identity Federation / OIDC

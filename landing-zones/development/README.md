@@ -21,6 +21,8 @@ Future development workloads, such as Virtual Machines, App Services, Azure Kube
 
 ## Prerequisites
 
+Peering also requires permission on the Connectivity hub, even when the local network targets Development. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure your Azure account has the required permissions for the Development and Connectivity subscriptions to deploy networking resources and configure cross-subscription VNet peering.

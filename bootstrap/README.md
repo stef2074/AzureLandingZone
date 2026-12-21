@@ -19,6 +19,8 @@ This module creates only the Terraform backend infrastructure. It does **not** c
 
 ## Prerequisites
 
+Creating the backend requires Management resource permissions. Container access alone cannot provision the storage account. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure Terraform is installed.

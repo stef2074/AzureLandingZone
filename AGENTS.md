@@ -2005,7 +2005,7 @@ Project-specific validation configuration:
 - Security Validation Command: Undefined; review secrets, permissions and exposure; agree task-specific checks before execution.
 - Configuration Validation Command: `terraform validate` in each affected initialized Terraform root.
 - Infrastructure Validation Command: `terraform plan` in each affected root; review proposed changes and verify deployed resources when authorized.
-- Validation Environment: Dedicated ALZ Docker Sandbox (`alz`) and its container; readiness pending ALZ-16 verification.
+- Validation Environment: Standard development uses `alz` and its container. ALZ-16 readiness remains pending. ALZ-17 documentation checks use `alz-17` only. Attribute local Terraform results to the owner under Project-Specific Exceptions.
 - Validation Requirements: Follow documented write, terraform fmt, terraform validate, terraform plan, terraform apply workflow where applicable. Review the plan and obtain explicit deployment authorization before apply. Verify actual deployment results. Do not apply solely for documentation validation.
 
 Use established project validation commands and tools.
@@ -2795,8 +2795,8 @@ security requirements and authorized boundaries.
 Project-specific security configuration:
 
 - Security Standards: Least privilege, explicit subscription targeting, no committed secrets, protected state, explicit authorization for persistent infrastructure changes.
-- Secret Management Mechanism: Sandbox authentication and credential persistence mechanisms remain pending approval and verification. Protect credentials and tokens; separate Azure MCP Server discovery and deployment identities where practical. Prefer managed identity or workload identity federation for automation.
-- Authorized Environments: Dedicated ALZ Docker Sandbox (`alz`) and its container for development execution; approved Azure targets only. Host inspection and authorized sandbox lifecycle management are permitted; no automatic host fallback.
+- Secret Management Mechanism: Decision 016 covers owner-local KeePassXC and KWallet use only. Sandbox authentication and credential persistence mechanisms remain pending approval and verification. Protect credentials and tokens; separate Azure MCP Server discovery and deployment identities where practical. Prefer managed identity or workload identity federation for automation.
+- Authorized Environments: See Project-Specific Exceptions for ALZ-17. Dedicated ALZ Docker Sandbox (`alz`) and its container for development execution; approved Azure targets only. Host inspection and authorized sandbox lifecycle management are permitted; no automatic host fallback.
 - Authorized External Services: Azure, Microsoft Entra ID, GitHub, Jira and required trusted tool and provider distribution services are project-relevant; sandbox access and permissions require approval and verification. Azure MCP Server must initially use read-only discovery and least-privilege Azure RBAC. Verify effective identity and permissions; do not enable write tools without separate approval.
 - Network Access Policy: Pending sandbox configuration; restrict access to approved destinations and operations. Do not bypass restrictions.
 - Data Protection Requirements: Protect Terraform state, plan files, credentials and sensitive configuration; do not commit or disclose them.
@@ -3186,8 +3186,8 @@ Project-specific documentation configuration:
 - Engineering Principles Path: `docs/engineering-principles.md`.
 - Architecture Documentation Path: `docs/architecture.md`.
 - Architecture Decision Records Directory: Decisions are maintained in `docs/architecture.md`; no separate directory established in supplied documentation.
-- Tutorial Directory: Undefined; pending owner confirmation.
-- Tutorial Naming Convention: Undefined; pending owner confirmation.
+- Tutorial Directory: `docs/tutorials/`.
+- Tutorial Naming Convention: Lowercase, hyphen-separated Markdown filenames (`.md`).
 - Tutorial Structure: Follow Implementation Tutorials section; project-specific format pending confirmation.
 - Tutorial Requirements: Follow approved work-item deliverables; project-specific requirements pending confirmation.
 - Documentation Standards: Follow this document and existing ALZ engineering principles; document architecture separately from engineering standards.
@@ -3760,7 +3760,19 @@ Provide shell commands on a single line where practical. Consult official vendor
 **Primary Purpose:** Document explicitly approved
 exceptions to general development standards.
 
-No exceptions identified in the supplied documentation or confirmed decisions; request owner approval for any proposed exception.
+ALZ-17 (Decision 016 in `docs/architecture.md`) qualifies the standard
+`alz` execution rule solely for documenting and verifying local authentication.
+
+- Codex uses `alz-17` for documentation and static checks only. No Azure
+  access, Terraform execution or transfer of workstation credentials.
+- The owner used the workstation's KDE session for KeePassXC and KWallet
+  integration through the Python launcher. Scope was initialization,
+  validation and a non-deploying plan in `platform/management` targeting
+  temporary Development with the existing Management backend.
+- Contributor and shared container access carry write risk. Limit credentials
+  to the launched shell and trusted children, verify the target and state
+  key, retain locking and exclude apply and state migration. No standing
+  host fallback, further execution authority or ALZ-16 readiness follows.
 
 Each approved exception must identify:
 

@@ -12,6 +12,10 @@ The foundation declares inputs and configures AzureRM. It currently defines no r
 - Centralized Azure Key Vault deployed through a reusable module
 - Key Vault Secrets Officer role assignment scoped to the vault for the project owner
 
+## Local authentication scope
+
+The [KeePassXC tutorial](../../docs/tutorials/terraform-keepassxc-authentication.md) records the owner's non-deploying plan for temporary Development with the Management backend, container `tfstate` and key `platform-management-development.tfstate`. This checkout lacks the exact tested resource configuration. The local exception covers neither permanent Management nor role assignments, apply or state migration. It leaves the following prerequisites and ALZ-18 approval gates in place.
+
 ## Prerequisites
 
 Complete these checks before running Terraform in each phase.

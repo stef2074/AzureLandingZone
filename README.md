@@ -38,6 +38,7 @@ This repository is under active development. Features are implemented incrementa
 ### In Progress
 
 - Standardized development workflow and integration readiness (ALZ-16), including the dedicated Docker Sandbox, Terraform, Azure CLI, Azure MCP Server, and Jira and GitHub integration.
+- [Local Terraform authentication documentation](docs/reports/ALZ-17/README.md) (ALZ-17). The owner verified local authentication and planning. Documentation awaits final review and acceptance.
 - Centralized Azure Key Vault (ALZ-18)
 
 ### Planned
@@ -56,7 +57,8 @@ AzureLandingZone/
 │       └── github-oidc/    JobAssistant GitHub Actions OIDC authentication
 ├── bootstrap/             Terraform backend bootstrap
 ├── docs/                  Architecture and engineering documentation
-│   └── reports/           Work-item engineering reports
+│   ├── reports/           Work-item engineering reports
+│   └── tutorials/         Implementation tutorials
 ├── landing-zones/         Landing Zone deployments
 │   └── development/       Development Landing Zone
 ├── management-groups/     Management Group hierarchy
@@ -73,6 +75,10 @@ AzureLandingZone/
 ## Technologies
 
 - Terraform
+- Python
+- YAML
+- KeePassXC
+- KWallet
 - Microsoft Azure
 - Azure CLI
 - Microsoft Entra ID
@@ -92,6 +98,7 @@ Development tools:
 Project documentation:
 
 - [Architecture](docs/architecture.md)
+- [Local Terraform authentication with KeePassXC](docs/tutorials/terraform-keepassxc-authentication.md)
 - [Engineering Principles](docs/engineering-principles.md)
 - [ChatGPT Project Instructions](docs/project-instructions.md)
 - [Agent Instructions](AGENTS.md)
@@ -105,7 +112,9 @@ Each deployment module also contains its own README describing its purpose, prer
 
 Jira is the source of truth for work items, and GitHub is the source of truth for repository content. ChatGPT supports planning and review; Codex supports approved implementation. Follow `AGENTS.md` for research, experimentation, implementation, authorization, and validation requirements.
 
-Development execution requires the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository. ALZ-specific tooling, authentication, network access, and remote state access remain pending configuration and verification. Azure MCP Server is initially restricted to read-only Azure discovery with least-privilege Azure RBAC. Do not automatically fall back to host execution.
+Standard development execution requires the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository. Sandbox tooling, authentication, network access, and remote state access remain pending configuration and verification. Azure MCP Server is initially restricted to read-only Azure discovery with least-privilege Azure RBAC. Do not automatically fall back to host execution.
+
+ALZ-17 uses `alz-17` for documentation only. Under [Decision 016](docs/architecture.md#decision-016), the owner used Konsole and a YAML-configured Python launcher with KWallet and KeePassXC to authenticate a dedicated Microsoft Entra service principal. The verified scope ends at a non-deploying plan for temporary Development in `platform/management`. This grants no general host fallback or sandbox Azure access.
 
 The project owner performs state-changing Git operations and authorizes persistent infrastructure changes. Implementation work uses feature branches, logical commits, pull request review, post-merge synchronization, and Jira completion reporting.
 

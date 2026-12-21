@@ -21,6 +21,8 @@ Future hybrid connectivity resources, such as VPN Gateway, Local Network Gateway
 
 ## Prerequisites
 
+Verify authority to manage networking in Connectivity. Development Contributor does not extend to this subscription. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure your Azure account has the required permissions for the Connectivity subscription.

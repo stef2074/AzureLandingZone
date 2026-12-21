@@ -8,6 +8,12 @@ ALZ-16 establishes a secure, reproducible development environment for AzureLandi
 
 PowerShell, Ansible, Azure budgets, temporary lab infrastructure, hybrid identity, Active Directory migration, disaster recovery, and automated lab deployment and destruction are outside ALZ-16.
 
+### ALZ-17 documentation boundary
+
+The owner approved `alz-17` for documentation and static checks only. It has no authorization for Terraform execution or Azure authentication. The standard development sandbox is `alz`, with ALZ-16 readiness still pending.
+
+[Decision 016](architecture.md#decision-016) records the owner’s workstation verification through a non-deploying Development plan. Keep the Python launcher session, KeePassXC database, KWallet access and credentials outside the sandbox. The exception grants no general host fallback.
+
 ## Development Environment Architecture
 
 | Component | Intended responsibility |
@@ -123,6 +129,8 @@ The server version, installation method, transport, client configuration, authen
 Restrict workspace and network access to approved resources and destinations. Assess access needed for GitHub, Codex, trusted package sources, Terraform providers, Azure authentication and APIs, and the remote state backend. Verify actual sandbox isolation and workspace persistence; do not assume shared files are protected from modification. Document approved network policy and exceptions.
 
 ## Terraform Remote State Access
+
+The [ALZ-18 scoped Blob REST check](reports/ALZ-18/remote-state-readiness.md) established a container listing for a temporary key prefix in `alz`. Neither that listing nor the ARM read establishes Terraform provider authentication, backend access or locking in the sandbox. Verify these independently under ALZ-16.
 
 Preserve existing independent Terraform states and the Management subscription backend. Verify backend configuration and effective access using the existing repository configuration. Do not migrate, overwrite, delete, or modify state during readiness validation. Any backend initialization or validation that could create or change remote state requires explicit approval; select non-mutating checks first. Do not run infrastructure deployment or destruction as a readiness test.
 
