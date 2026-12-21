@@ -24,6 +24,8 @@ The Tenant Root Management Group is treated as an existing Azure resource and is
 
 ## Prerequisites
 
+Hierarchy changes and subscription placement require authority at the relevant management group and subscription scopes. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure your Azure account has Management Group permissions.

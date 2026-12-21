@@ -139,7 +139,7 @@ Follow these principles:
 
 ## Development Environment
 
-Use the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository, for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment, and Azure verification.
+For standard development, use the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository, for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment, and Azure verification.
 
 Verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server, required providers, authentication, network access, and remote state access before dependent execution. ALZ-16 readiness remains pending validation. Do not automatically fall back to host execution. Host inspection and explicitly authorized sandbox lifecycle operations are permitted.
 
@@ -151,6 +151,17 @@ Verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server, required provider
 - Restrict workspace and network access to approved resources and destinations.
 - Recognize that changes to shared workspaces may affect persistent host files.
 - Consult official vendor documentation for command syntax and behavior. Request local command output only when needed to establish environment-specific evidence or validate results; do not request command help output as a substitute for documentation.
+
+### Owner-operated local Terraform
+
+The [KeePassXC tutorial](tutorials/terraform-keepassxc-authentication.md) documents the verified Python launcher and session checks.
+
+[Decision 016](architecture.md#decision-016) limits the local exception to owner verification through a non-deploying plan for temporary Development in `platform/management`. Use `alz-17` for ALZ-17 documentation only. Neither environment establishes ALZ-16 readiness or authorizes host fallback.
+
+- Keep YAML settings non-secret. Use the dedicated KeePassXC Automation database. Select KWallet or explicit interactive database unlock in configuration. Never switch automatically.
+- Restrict service principal credentials to the Python-launched shell and trusted children. Avoid tracing, terminal capture and persistent exports. End child sessions and check isolation without printing values.
+- Track expiration and rotate before expiry under owner authorization. Keep secrets out of reports, Terraform configuration and state.
+- Verify the Development target independently of the Management backend and temporary state key. Preserve locking. The container role can modify multiple states. Do not apply or migrate state under this exception.
 
 ### Authentication and Azure Discovery
 
@@ -241,7 +252,8 @@ The repository should include:
 - Module-specific README files
 - `AGENTS.md`
 - `docs/project-instructions.md`
-- `docs/docker-sandbox.md` (planned during ALZ-16)
+- `docs/docker-sandbox.md` for sandbox requirements and readiness
+- `docs/tutorials/` as the standard directory for implementation tutorials
 
 Keep ChatGPT project sources synchronized with approved repository documentation. Changes to agent and project instructions require project owner approval. Preserve the master agent template unchanged. Follow `AGENTS.md` for documentation review, reporting, and historical record maintenance.
 

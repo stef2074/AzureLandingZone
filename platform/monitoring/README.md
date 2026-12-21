@@ -18,10 +18,12 @@ This deployment manages the following Azure resources:
 
 ## Prerequisites
 
+Verify access to Management, Connectivity and Development for the workspace and subscription diagnostic settings. The [local Terraform exception](../../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before deploying this module:
 
 - Terraform backend is configured.
-- Azure CLI is authenticated.
+- An authenticated Azure CLI session uses an identity authorized for the required operations in all three subscriptions.
 - Management, Connectivity, and Development subscriptions exist.
 - Platform Connectivity deployment has been completed successfully.
 - Terraform remote backend is accessible.

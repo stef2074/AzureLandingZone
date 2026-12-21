@@ -43,6 +43,8 @@ The current F1 App Service Plan does not provide App Service backup and restore.
 
 ## Prerequisites
 
+The Management provider needs to read the Log Analytics workspace. A Blob data role does not grant this access. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../../../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure your Azure account has the required permissions for the Development and Management subscriptions.

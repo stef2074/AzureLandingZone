@@ -24,6 +24,8 @@ This module does not create or manage the JobAssistant application hosting resou
 
 ## Prerequisites
 
+Provisioning requires Microsoft Entra permissions and Azure role assignment authority. The operator login is separate from the GitHub Actions federated identity. Keep the OIDC trust unchanged. Use the Azure CLI procedure below with an authorized identity. The [local Terraform exception](../../../docs/tutorials/terraform-keepassxc-authentication.md) covers only temporary Platform Management validation.
+
 Before running Terraform:
 
 - Ensure your Azure account has the required permissions for Microsoft Entra ID and the Development subscription.
