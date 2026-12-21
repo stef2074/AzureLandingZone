@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-AzureLandingZone (ALZ) provides a secure, modular Azure infrastructure foundation using Terraform.
+ALZ provides secure, modular Azure infrastructure using Terraform.
 
 - Project management: Jira, existing ALZ space.
 - Repository: GitHub, `stef2074/AzureLandingZone`.
@@ -37,27 +37,27 @@ Distinguish facts, assumptions, recommendations and uncertainties. Disclose fail
 
 ## Development Workflow
 
-Use the workflow defined in `AGENTS.md` that matches the approved work item:
+Select the applicable `AGENTS.md` workflow:
 
 - A — Technical Research: use authoritative sources, identify findings, limitations and implications; obtain owner acceptance.
 - B — Technical Experimentation: establish the evidence gap, approve a bounded experiment plan, verify readiness, collect reproducible observations and document cleanup and risks.
 - C — Implementation: follow requirements analysis, repository analysis, implementation planning, implementation, validation, implementation review, documentation and task completion.
 
-Confirm work-item key, scope, deliverables, criteria, workflow, evidence and blockers. Before execution verify environment, tools, versions, access, workspace, branch and authorization. Documentation-only research needs no execution preflight.
+Confirm work-item key, scope, deliverables, criteria, workflow, evidence and blockers. Verify environment, tools, versions, access, workspace, branch and authorization before execution; documentation-only research needs no execution preflight.
 
 Obtain checkpoint approvals. Do not expand scope, add dependencies, refactor unrelated code or change architecture without authorization. Preserve existing work; report out-of-scope findings separately.
 
 ## Sandbox and Integration Readiness
 
-Use a dedicated Docker sandbox and container for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment and Azure verification. Do not automatically fall back to host execution.
+Use the dedicated Docker sandbox and container for ALZ development: Terraform initialization, formatting, validation, planning, authorized deployment and Azure verification. No automatic host development fallback.
 
-ALZ-16 establishes the dedicated sandbox named `alz`, associated with the AzureLandingZone repository. Verify Codex, Git, Terraform CLI, Azure CLI, Azure MCP Server, required providers, authentication, remote state access and network readiness before dependent execution. Reuse verified readiness evidence. Sandbox readiness remains pending.
+ALZ-16 establishes sandbox `alz` for the AzureLandingZone repository. Verify Codex, Git, Terraform CLI, Azure CLI, Azure MCP Server, required providers, authentication, remote state access and network readiness before dependent execution. Reuse verified readiness evidence. Sandbox readiness remains pending.
 
-Use Azure MCP Server initially for read-only discovery with least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host inspection and explicitly authorized sandbox lifecycle management are permitted, not host-based development fallback. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document setup and lifecycle procedures in `docs/docker-sandbox.md`.
+Use Azure MCP Server initially for read-only discovery with least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host inspection and explicitly authorized sandbox lifecycle management are permitted. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document setup and lifecycle procedures in `docs/docker-sandbox.md`.
 
 For ALZ-16, review and approve project documentation before environment assessment or sandbox configuration. Consult official vendor command documentation rather than requesting command help output; request local output only to establish actual environment state.
 
-Verify Jira and GitHub integration readiness, authentication and least-privilege read access. Obtain required authorization for installations, provisioning, permission changes and external writes.
+Verify Jira/GitHub readiness, authentication and least-privilege read access. Obtain authorization for installations, provisioning, permission changes and external writes.
 
 ## Terraform Engineering and Security
 
@@ -87,6 +87,8 @@ Prepare pull request content with **Summary**, **Changes** and **Validation**, d
 
 ## Documentation and Instruction Maintenance
 
-Maintain accurate in-scope Markdown and historical records. Base tutorials on verified results. Use implementation plans/reports for implementation and concise evidence records for research and experiments.
+Maintain accurate in-scope Markdown and historical records. Base tutorials on verified results. Use implementation plans/reports for implementation; concise evidence records for research and experiments.
 
-Synchronize ChatGPT sources with approved repository documentation. Obtain owner approval for changes to `AGENTS.md` or these instructions. Preserve the master agent template. Clarify undefined conventions, including tutorial organization and report retention, when relevant.
+Retain approved engineering reports permanently in Git under `docs/reports/<WORK-ITEM-ID>/`. Follow `AGENTS.md` and `docs/engineering-principles.md`. Obtain owner approval before committing reports, reference them in the corresponding Jira work item, and use them as source material for tutorials.
+
+Synchronize ChatGPT sources with approved repository docs. Obtain owner approval for changes to `AGENTS.md` or these instructions. Preserve the master agent template. Clarify undefined conventions, including tutorial organization, when relevant.

@@ -3556,45 +3556,108 @@ approval status of completed activities.
 
 ### 11. Report File Management
 
-**Primary Purpose:** Maintain organized development
-reports without introducing unnecessary repository files.
+**Primary Purpose:** Maintain organized, accurate, and persistent
+engineering records throughout the project lifecycle.
 
-Follow established project reporting conventions.
+Retain approved engineering reports in version control as
+permanent project records.
 
-Obtain authorization before creating persistent
-report files when their creation is not already
-included in the approved workflow.
+Organize reports by work-item identifier using the following
+standard directory structure:
+
+```text
+docs/
+└── reports/
+    └── <WORK-ITEM-ID>/
+```
+
+Follow consistent, descriptive report naming conventions.
 
 Distinguish between:
 
 - Temporary development reports.
-- Persistent implementation reports.
+- Persistent engineering reports.
 - Version-controlled documentation.
 - Task management records.
 
-Do not assume that every generated report should
-be committed to version control.
+Follow these requirements:
 
-Preserve approved historical reports.
+- Create reports appropriate to the approved development workflow.
+- Obtain authorization before creating reports not included in the
+  approved workflow.
+- Review and obtain project owner approval before committing reports.
+- Preserve significant findings, decisions, rationale, approvals,
+  deviations, and validation evidence.
+- Clearly distinguish proposed, approved, completed, and verified
+  activities.
+- Exclude credentials, secrets, authentication tokens, and sensitive
+  configuration.
+- Reference approved reports in the corresponding work item when
+  applicable.
+- Use approved reports as source material when preparing tutorials.
+- Preserve approved historical reports.
 
-Do not overwrite or remove existing reports without
-project owner approval.
+Do not assume that every temporary development report should be
+committed to version control.
+
+Do not overwrite or remove existing reports without project owner
+approval.
+
+#### Engineering Report Index
+
+Maintain a `README.md` in each work-item engineering reports directory.
+
+The README serves as the engineering report index and must:
+
+- Identify the work item and reference the corresponding work-item tracking record.
+- List engineering reports in the recommended reading order using relative Markdown links.
+- Describe the purpose, applicable workflow stage, implementation increment, and status of each report.
+- Identify relevant dependencies and superseded reports.
+- Be updated whenever engineering reports are added, renamed, superseded, or approved for removal.
+
+Preserve descriptive report filenames without numerical prefixes.
+
+Review, approve, and commit the engineering report index alongside the associated engineering reports.
 
 ### 12. Project-Specific Reporting Configuration
 
-**Primary Purpose:** Establish consistent project-specific
-reporting requirements, locations, and conventions.
+**Primary Purpose:** Establish consistent reporting requirements,
+locations, and conventions across projects.
+
+Standard reporting configuration:
+
+- Report Format: Markdown
+- Report Directory: `docs/reports/<WORK-ITEM-ID>/`
+- Report Naming Convention: Lowercase, hyphen-separated filenames
+- Engineering Report Index Filename: `README.md`
+- Implementation Plan Filename: `implementation-plan.md`
+- Implementation Report Filename: `implementation-report.md`
+- Report Retention Policy: Permanent retention of approved engineering reports
+- Report Version Control Policy: Commit approved engineering reports to source control
 
 Project-specific reporting configuration:
 
-- Report Format: Markdown.
-- Report Directory: Undefined; obtain approval before creating persistent reports.
-- Report Naming Convention: Pending confirmation.
-- Implementation Plan Filename: `implementation-plan.md` (proposed).
-- Implementation Report Filename: `implementation-report.md` (proposed).
 - Task Completion Summary Structure: Follow Task Completion Summary section; record verified results in Jira.
-- Report Retention Policy: Undefined; preserve approved historical reports and request guidance.
-- Report Version Control Policy: Undefined; obtain owner approval before tracking reports.
+
+Standard report filenames:
+
+```text
+docs/
+└── reports/
+    └── <WORK-ITEM-ID>/
+        ├── README.md
+        ├── research-report.md
+        ├── experiment-report.md
+        ├── repository-analysis.md
+        ├── implementation-plan.md
+        ├── validation-report.md
+        ├── implementation-review.md
+        └── implementation-report.md
+```
+
+Create only reports applicable to the selected development workflow.
+
+Do not repeat the work-item identifier in report filenames.
 
 Follow the configured reporting requirements.
 
@@ -3603,6 +3666,8 @@ retention policies, or version control requirements.
 
 Request project owner clarification when required
 reporting configuration is unavailable or ambiguous.
+
+Project-specific exceptions require explicit project owner approval.
 
 ## Project-Specific Instructions
 

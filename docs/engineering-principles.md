@@ -78,6 +78,24 @@ Follow these patterns consistently:
 
 ---
 
+## Secret Management
+
+Use Azure Key Vault for centralized storage and retrieval of credentials and secrets.
+
+Follow these principles:
+
+- Manage Azure Key Vault infrastructure through Terraform.
+- Manage secret values independently of Terraform to prevent their inclusion in Terraform state.
+- Use Azure RBAC for authorization.
+- Grant identities only the permissions required for their responsibilities.
+- Prefer Managed Identity or Workload Identity Federation for automated secret retrieval where supported.
+- Restrict network access to authorized clients.
+- Never expose secret values in source code, configuration files, command output, logs, or documentation.
+- Use non-sensitive dummy secrets when validating secret storage and retrieval.
+- Obtain explicit project owner authorization before modifying credentials, permissions, or secret protection settings.
+
+---
+
 ## Resource References
 
 - When a Terraform resource depends on another managed resource, reference the managed resource rather than repeating its input variables.
@@ -227,6 +245,35 @@ The repository should include:
 
 Keep ChatGPT project sources synchronized with approved repository documentation. Changes to agent and project instructions require project owner approval. Preserve the master agent template unchanged. Follow `AGENTS.md` for documentation review, reporting, and historical record maintenance.
 
+### Engineering Reports
+
+Retain approved engineering reports as permanent, version-controlled project records.
+
+Organize reports by work-item identifier under `docs/reports/`.
+
+Follow these conventions:
+
+- Use Markdown for all engineering reports.
+- Use lowercase, hyphen-separated filenames.
+- Do not repeat the work-item identifier in report filenames.
+- Create only reports applicable to the selected development workflow.
+- Obtain project owner approval before committing reports.
+- Preserve significant findings, decisions, rationale, approvals, and validation evidence.
+- Exclude credentials, secrets, and sensitive information.
+- Preserve approved historical reports.
+- Reference approved reports in the corresponding Jira work item.
+- Use approved reports as source material when preparing implementation tutorials.
+
+Maintain an engineering report index named `README.md` within each work-item reports directory.
+
+The index establishes the recommended reading order, provides relative links to the reports, and identifies their purpose, workflow stage, implementation increment, status, and dependencies.
+
+Maintain the index alongside the engineering reports and obtain project owner approval before committing changes.
+
+Follow `AGENTS.md` for detailed reporting requirements, standard filenames, retention policies, and approval procedures.
+
+Engineering reports document work-item-specific activities and evidence. Implementation tutorials explain technical concepts, implementation procedures, and lessons learned to support repeatable learning.
+
 ### Module Documentation
 
 Each Terraform root module should include a `README.md`.
@@ -264,6 +311,25 @@ description = "Azure region where monitoring resources are deployed."
 
 description = "Name of the Management subscription Activity Log Diagnostic Setting."
 ```
+
+### Subscription Variable Naming
+
+Terraform variables that identify Azure subscriptions should use consistent naming based on the responsibilities of the deployment.
+
+- Use subscription-specific variable names when referencing a designated Azure Landing Zone subscription.
+- Use `target_subscription_id` when a deployment is intentionally designed to target different subscriptions.
+- Configure the AzureRM provider using the appropriate subscription variable.
+- Keep subscription selection configurable without modifying Terraform configuration.
+- Preserve existing subscription-specific variable names unless a change is explicitly approved.
+
+Examples:
+
+| Variable | Purpose |
+|---|---|
+| `management_subscription_id` | Identifies the Management subscription. |
+| `connectivity_subscription_id` | Identifies the Connectivity subscription. |
+| `development_subscription_id` | Identifies the Development subscription. |
+| `target_subscription_id` | Identifies the target subscription for a deployment that supports multiple subscriptions. |
 
 ### Root Module Initialization
 
