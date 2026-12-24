@@ -9,3 +9,9 @@ sandboxOptions:
 
 kits:
   - ./sandbox/azure-tools
+
+lifecycle:
+  postCreate:
+    - name: Connect Azure MCP Server
+      command: sbx mcp load alz-azure --sandbox "$SBX_SANDBOX_NAME"
+      timeout: 3m

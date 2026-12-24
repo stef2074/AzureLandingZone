@@ -2,9 +2,9 @@
 
 ## Purpose and Scope
 
-ALZ-16 establishes a secure, reproducible development environment for AzureLandingZone. This guide separates the existing workspace from the final recipe in [sbxenv.yaml](../sbxenv.yaml). The revised kit has not undergone a fresh build. See the [implementation review](reports/ALZ-16/implementation-review.md) for evidence and outstanding criteria.
+ALZ-16 establishes a secure, reproducible development environment for AzureLandingZone. The owner successfully recreated the `alz` sandbox using [sbxenv.yaml](../sbxenv.yaml) and retained the repository workspace. A cache-free build of the revised kit remains unverified. See the [implementation review](reports/ALZ-16/implementation-review.md) for evidence and outstanding criteria.
 
-**Status:** Codex-assisted development in `alz` is in use. ALZ-16 operational acceptance remains pending. All Terraform execution, including formatting, validation and backend access, belongs on the host. Use KeePassXC and KWallet only when authentication is required.
+**Status:** Codex-assisted development in `alz` is in use. ALZ-16 is closed. The [post-closure report](reports/ALZ-16/sandbox-recreation-validation.md) records recreation results and remaining evidence gaps. All Terraform execution, including formatting, validation and backend access, belongs on the host. Use KeePassXC and KWallet only when authentication is required.
 
 PowerShell, Ansible, Azure budgets, temporary lab infrastructure, hybrid identity, Active Directory migration, disaster recovery, and automated lab deployment and destruction are outside ALZ-16.
 
@@ -46,9 +46,9 @@ Complete assessment after documentation approval and before installation or conf
 
 | Tool | Validation requirement | Status |
 | --- | --- | --- |
-| Docker Sandboxes | Supported version and dedicated sandbox lifecycle | Existing workspace observed, lifecycle pending |
-| Codex | Availability in the shared workspace | Session observed, reproducibility pending |
-| Git | Repository access and approved workflow | Local inspection verified, full workflow pending |
+| Docker Sandboxes | Supported version and dedicated sandbox lifecycle | Recreation verified with workspace retained |
+| Codex | Availability in the shared workspace | CLI 0.180.0 operational after recreation |
+| Git | Repository access and approved workflow | Git 2.47.3 operational after recreation |
 | Jira and GitHub | Approved integration capabilities | Codex reads and ChatGPT creation, description edits and comments confirmed. Transition attribution and GitHub scope pending |
 | Azure MCP Server | Supported read-only configuration and discovery tools | Host installation with discovery through `alz-azure` |
 
@@ -67,15 +67,17 @@ Use the standard [sbxenv.yaml](../sbxenv.yaml) from the host repository root.
 
 The build checks the CLI package with SHA-256 before extraction. The base image, Debian packages and built-in workload follow upstream versions. Record resolved versions when building. The recipe specifies tool selection without guaranteeing identical image bytes. Direct package extraction skips dependency resolution. Verify compatibility on a fresh build.
 
-The definition requires no temporary directory, additional workspace, credential file, host command or automatic network grant. It supplies no Terraform binary and registers no MCP server. Keep KeePassXC, KWallet, workstation sessions and deployment credentials on the host. Never put secrets in the shared checkout. Existing guest files, bindings and policies persist independently of edits to these files.
+Before creation, register `alz-azure` on the host. The `postCreate` hook automatically loads the existing registration with `sbx mcp load alz-azure --sandbox "$SBX_SANDBOX_NAME"`. Keep KeePassXC, KWallet, workstation sessions and deployment credentials on the host. Never put secrets in the shared checkout. Existing guest files, bindings and policies persist independently of edits to these files.
 
 ### Prerequisites and evidence
 
 The historical target was Docker Sandboxes 0.55.0. Confirm local support for [environment files](https://docs.docker.com/sandboxes-cli/configuration/environment-files/) and [tool mixins](https://docs.docker.com/sandboxes/kits/author/tool-mixins/) before use. The builder needs the Docker kit frontend, base image, Debian repositories and `packages.microsoft.com`. Builder dependencies do not authorize guest network access. Review effective policy and approved agent authentication separately.
 
-**Observed previously.** [ALZ-21](reports/ALZ-21/validation-report.md) records use of Codex and Git in `alz` and resumption with temporary inputs. That workaround applies only to the old environment. The existing guest kit metadata includes Terraform. Editing the recipe does not uninstall it. Never invoke it in the sandbox.
+**Observed previously.** [ALZ-21](reports/ALZ-21/validation-report.md) records use of Codex and Git in `alz` and resumption with temporary inputs. That workaround applies only to the old environment. Keep Terraform execution on the host.
 
-**Pending.** A fresh build without those inputs, tool startup, lifecycle behavior and isolation remain unverified. Do not remove old host paths or bindings based on this edit.
+**[Post-closure validation](reports/ALZ-16/sandbox-recreation-validation.md).** Recreation succeeded and retained the repository workspace. Codex CLI 0.180.0, Git 2.47.3 and Azure CLI 2.94.1 were operational. Neither `terraform` nor `azmcp` was on the sandbox `PATH`. The sandbox had no temporary secrets mount or sandbox secret registrations.
+
+The owner confirmed automatic MCP loading through `sbx inspect alz`. Codex discovered Management, Connectivity and Development through `subscription_list`. Cache-free kit building, effective network isolation and stop/resume persistence remain unverified.
 
 ## Authentication and Credential Management
 
@@ -154,7 +156,7 @@ Those reads establish no Terraform credentials, backend access, locking or write
 
 ## Sandbox Lifecycle Management
 
-### Host procedures awaiting operational validation
+### Host lifecycle procedures
 
 These are separate owner operations. Use the host repository root and local Docker Sandboxes context. Confirm the target and installed CLI support first. The original ALZ-16 command checklist is historical. Use `sbx env run sbxenv.yaml` for approved creation or resumption. No lifecycle action is authorized by this guide.
 
@@ -169,6 +171,8 @@ These are separate owner operations. Use the host repository root and local Dock
 Follow the project-specific requirements in [AGENTS.md](../AGENTS.md). The project owner retains state-changing Git operations and final approval. No unapproved installations, permission changes, external writes, infrastructure modifications, destructive operations, or operations with financial consequences are permitted. Preserve existing Azure infrastructure and Terraform state. Do not automatically fall back to host execution.
 
 ## Operational Validation
+
+The checklist below reflects the historical ALZ-16 review. See the [recreation report](reports/ALZ-16/sandbox-recreation-validation.md) for subsequent evidence.
 
 Execute incrementally with owner approval at phase boundaries. Record actual results, limitations, and decisions in ALZ-16.
 
