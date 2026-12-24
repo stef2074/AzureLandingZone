@@ -44,7 +44,7 @@ The approved order is **ALZ-21 → ALZ-16 → ALZ-18**. Jira recorded ALZ-21 as 
 
 ### Completed
 
-ALZ-6 through ALZ-15 and ALZ-17 are Done.
+ALZ-6 through ALZ-17 are Done.
 
 - Bootstrap Terraform backend and Azure Storage remote state
 - Project architecture documentation
@@ -59,11 +59,8 @@ ALZ-6 through ALZ-15 and ALZ-17 are Done.
 - JobAssistant GitHub Actions OIDC authentication (ALZ-13)
 - Immutable GitHub OIDC identifiers (ALZ-14)
 - JobAssistant SQLite persistence (ALZ-15)
-- [Host Terraform authentication with KeePassXC and KWallet](docs/reports/ALZ-17/README.md) (ALZ-17)
-
-### In Progress
-
 - Standardized development workflow and integration readiness (ALZ-16), including sandbox reproducibility, Azure MCP discovery and Jira and GitHub capabilities.
+- [Host Terraform authentication with KeePassXC and KWallet](docs/reports/ALZ-17/README.md) (ALZ-17)
 
 ### Planned
 
@@ -139,7 +136,9 @@ Each deployment module also contains its own README describing its purpose, prer
 
 Jira is the source of truth for work items, and GitHub is the source of truth for repository content. ChatGPT supports planning and review; Codex supports approved implementation. Follow `AGENTS.md` for research, experimentation, implementation, authorization, and validation requirements.
 
-[sbxenv.yaml](sbxenv.yaml) defines the `alz` Codex sandbox with an Azure CLI mixin. The final revised kit has not undergone a fresh build. Azure MCP runs on the host with separate Reader credentials. Discovery through `alz-azure` returned 3 subscriptions, 7 resource groups and 12 resources. See the [ALZ-16 review](docs/reports/ALZ-16/implementation-review.md) for evidence and open criteria.
+Register `alz-azure` on the host before creating the `alz` sandbox. The `postCreate` hook in [sbxenv.yaml](sbxenv.yaml) automatically loads that registration. Azure MCP runs on the host with separate Reader credentials.
+
+[Post-closure validation](docs/reports/ALZ-16/sandbox-recreation-validation.md) confirmed successful recreation with the repository workspace retained. Codex CLI 0.180.0, Git 2.47.3 and Azure CLI 2.94.1 were operational. Neither `terraform` nor `azmcp` was on the sandbox `PATH`. Codex discovered Management, Connectivity and Development through MCP. Cache-free kit building, effective network isolation and stop/resume persistence remain unverified. See the [earlier MCP inventory](docs/reports/ALZ-16/mcp-validation-report.md) for resource group and resource discovery.
 
 The owner runs Terraform exclusively on the host. Use KeePassXC and KWallet only when authentication is required. This policy takes precedence over older deployment instructions. [Decision 016](docs/architecture.md#decision-016) records verification through a temporary Development plan in `platform/management` with the Management backend. No apply or migration occurred. Other deployments require their own verification and approval.
 
