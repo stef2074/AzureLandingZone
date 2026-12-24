@@ -1,0 +1,23 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+kind: mixin
+displayName: Azure Landing Zone tools
+
+build: |
+  FROM debian:trixie-slim AS build
+
+  RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates \
+      curl
+
+  WORKDIR /tmp
+
+  # Azure CLI 2.94.1
+  RUN curl -fsSLo azure-cli.deb \
+        https://packages.microsoft.com/repos/azure-cli/pool/main/a/azure-cli/azure-cli_2.94.1-1~bookworm_amd64.deb \
+      && echo "f729542fcfcdeab9e5c34cd34d4e8ac4109cad749927a32090b68818277cb12a  azure-cli.deb" \
+        | sha256sum -c - \
+      && dpkg-deb -x azure-cli.deb /out
+
+  FROM scratch
+  COPY --from=build /out/ /
