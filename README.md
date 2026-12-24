@@ -12,16 +12,41 @@ The project is being developed incrementally, with each feature implemented, doc
 - Deploy all infrastructure through Terraform.
 - Maintain a secure, modular, and reusable codebase.
 
+## Architecture
+
+The [Management Group hierarchy](management-groups/README.md) separates shared platform services from workloads. Each leaf group contains the corresponding subscription.
+
+```text
+Tenant Root
+├── Platform
+│   ├── Management → Management subscription
+│   └── Connectivity → Connectivity subscription
+└── Landing Zones
+    └── Development → Development subscription
+```
+
+- **Management** hosts the [Azure Storage backend](bootstrap/README.md) and [Log Analytics Workspace](platform/monitoring/README.md) for Activity Logs from all three subscriptions. The [Platform Management root](platform/management/README.md) contains a provider and input foundation. Centralized Key Vault is planned.
+- **Connectivity** provides the [hub Virtual Network](platform/connectivity/README.md), GatewaySubnet and Shared Services subnet with a Network Security Group and Route Table.
+
+### Development Landing Zone and JobAssistant
+
+The [Development network](landing-zones/development/README.md) includes a spoke VNet, subnet, associated Network Security Group and Route Table, and both directions of hub peering.
+
+[JobAssistant hosting](applications/jobassistant/development/README.md) runs a Linux Web App on an App Service Plan. Diagnostics flow to Management Log Analytics. The application manages SQLite migrations and persists its database under `/home/data` on one instance. A [separate GitHub OIDC deployment](applications/jobassistant/github-oidc/README.md) provides the federated Entra identity and scoped deployment permissions. The application repository's CI/CD workflow status remains unverified.
+
+### Terraform deployments and state
+
+Bootstrap created the Management storage backend using initial local state. The [state strategy](docs/architecture.md#terraform-state-strategy) separates eight roots across bootstrap, Management Groups, three platform roots, Development networking and two JobAssistant roots. Temporary Development and permanent Management use separate keys within the Platform Management design.
+
 ## Current Status
 
-**Note**
-
-This repository is under active development. Features are implemented incrementally using feature branches, peer review, and documented engineering practices.
+The approved order is **ALZ-21 → ALZ-16 → ALZ-18**. Jira recorded ALZ-21 as To Do at analysis while documentation work progressed through owner review. Broader items ALZ-1 through ALZ-5 remain To Do independently of the completed tasks below.
 
 ### Completed
 
-- Bootstrap Terraform backend
-- Azure Storage remote state
+ALZ-6 through ALZ-15 and ALZ-17 are Done.
+
+- Bootstrap Terraform backend and Azure Storage remote state
 - Project architecture documentation
 - Engineering principles
 - Repository structure
@@ -34,19 +59,21 @@ This repository is under active development. Features are implemented incrementa
 - JobAssistant GitHub Actions OIDC authentication (ALZ-13)
 - Immutable GitHub OIDC identifiers (ALZ-14)
 - JobAssistant SQLite persistence (ALZ-15)
+- [Host Terraform authentication with KeePassXC and KWallet](docs/reports/ALZ-17/README.md) (ALZ-17)
 
 ### In Progress
 
-- Standardized development workflow and integration readiness (ALZ-16), including the dedicated Docker Sandbox, Terraform, Azure CLI, Azure MCP Server, and Jira and GitHub integration.
-- [Local Terraform authentication documentation](docs/reports/ALZ-17/README.md) (ALZ-17). The owner verified local authentication and planning. Documentation awaits final review and acceptance.
-- Centralized Azure Key Vault (ALZ-18)
+- Standardized development workflow and integration readiness (ALZ-16), including sandbox reproducibility, Azure MCP discovery and Jira and GitHub capabilities.
 
 ### Planned
-- JobAssistant GitHub Actions CI/CD deployment workflow
+
+- [Centralized Azure Key Vault](docs/reports/ALZ-18/implementation-plan.md) (ALZ-18, To Do, deferred until after ALZ-16)
 - Shared Services
 - Governance
 
 ## Repository Structure
+
+The tree includes intended directories. `modules/`, `modules/key-vault/`, `scripts/` and `shared/` have no tracked implementations yet.
 
 ```text
 AzureLandingZone/
@@ -102,7 +129,7 @@ Project documentation:
 - [Engineering Principles](docs/engineering-principles.md)
 - [ChatGPT Project Instructions](docs/project-instructions.md)
 - [Agent Instructions](AGENTS.md)
-- [Docker Sandbox](docs/docker-sandbox.md) (documentation in preparation)
+- [Docker Sandbox responsibilities and readiness](docs/docker-sandbox.md)
 
 Approved engineering reports are retained as permanent, version-controlled project records under `docs/reports/<WORK-ITEM-ID>/`. These reports preserve repository findings, implementation plans, technical decisions, validation evidence, and implementation results. Follow the reporting conventions established in `AGENTS.md` and `docs/engineering-principles.md`.
 
@@ -112,9 +139,9 @@ Each deployment module also contains its own README describing its purpose, prer
 
 Jira is the source of truth for work items, and GitHub is the source of truth for repository content. ChatGPT supports planning and review; Codex supports approved implementation. Follow `AGENTS.md` for research, experimentation, implementation, authorization, and validation requirements.
 
-Standard development execution requires the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository. Sandbox tooling, authentication, network access, and remote state access remain pending configuration and verification. Azure MCP Server is initially restricted to read-only Azure discovery with least-privilege Azure RBAC. Do not automatically fall back to host execution.
+Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside the sandbox. ALZ-16 readiness remains pending. Azure MCP Server discovery requires read-only settings and least-privilege Azure RBAC.
 
-ALZ-17 uses `alz-17` for documentation only. Under [Decision 016](docs/architecture.md#decision-016), the owner used Konsole and a YAML-configured Python launcher with KWallet and KeePassXC to authenticate a dedicated Microsoft Entra service principal. The verified scope ends at a non-deploying plan for temporary Development in `platform/management`. This grants no general host fallback or sandbox Azure access.
+The owner runs Terraform exclusively on the host. Use KeePassXC and KWallet only when authentication is required. This policy takes precedence over older deployment instructions. [Decision 016](docs/architecture.md#decision-016) records verification through a temporary Development plan in `platform/management` with the Management backend. No apply or migration occurred. Other deployments require their own verification and approval.
 
 The project owner performs state-changing Git operations and authorizes persistent infrastructure changes. Implementation work uses feature branches, logical commits, pull request review, post-merge synchronization, and Jira completion reporting.
 

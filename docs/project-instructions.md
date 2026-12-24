@@ -49,9 +49,9 @@ Obtain checkpoint approvals. Do not expand scope, add dependencies, refactor unr
 
 ## Sandbox and Integration Readiness
 
-Use Docker Sandbox `alz` for development, Terraform and Azure verification. ALZ-16 readiness remains pending. Verify tools, providers, authentication, network and remote state before use. Reuse evidence.
+Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside. ALZ-16 readiness is pending. Verify tools, network and access before use. Reuse evidence.
 
-ALZ-17 uses `alz-17` for documentation only. [Decision 016](architecture.md#decision-016) covers owner-local Python, YAML, Konsole, KeePassXC and KWallet service principal authentication through a temporary Development plan in `platform/management`. No apply, host fallback or sandbox Azure authorization follows.
+Run Terraform only on the host. Use KeePassXC and KWallet only when authentication is needed. [Decision 016](architecture.md#decision-016) records a temporary Development plan only. No apply or sandbox Azure authority follows. ALZ-17 used the retired `alz-17` sandbox for documentation.
 
 Use Azure MCP Server initially for read-only discovery with least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host inspection and explicitly authorized sandbox lifecycle management are permitted. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document setup and lifecycle procedures in `docs/docker-sandbox.md`.
 

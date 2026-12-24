@@ -2005,7 +2005,7 @@ Project-specific validation configuration:
 - Security Validation Command: Undefined; review secrets, permissions and exposure; agree task-specific checks before execution.
 - Configuration Validation Command: `terraform validate` in each affected initialized Terraform root.
 - Infrastructure Validation Command: `terraform plan` in each affected root; review proposed changes and verify deployed resources when authorized.
-- Validation Environment: Standard development uses `alz` and its container. ALZ-16 readiness remains pending. ALZ-17 documentation checks use `alz-17` only. Attribute local Terraform results to the owner under Project-Specific Exceptions.
+- Validation Environment: Codex uses `alz` for assisted development and static checks. The owner runs all Terraform commands exclusively on the host. Retrieve credentials through KeePassXC and KWallet only when authentication is required. Attribute owner evidence to its verified scope. ALZ-16 readiness remains pending.
 - Validation Requirements: Follow documented write, terraform fmt, terraform validate, terraform plan, terraform apply workflow where applicable. Review the plan and obtain explicit deployment authorization before apply. Verify actual deployment results. Do not apply solely for documentation validation.
 
 Use established project validation commands and tools.
@@ -2795,8 +2795,8 @@ security requirements and authorized boundaries.
 Project-specific security configuration:
 
 - Security Standards: Least privilege, explicit subscription targeting, no committed secrets, protected state, explicit authorization for persistent infrastructure changes.
-- Secret Management Mechanism: Decision 016 covers owner-local KeePassXC and KWallet use only. Sandbox authentication and credential persistence mechanisms remain pending approval and verification. Protect credentials and tokens; separate Azure MCP Server discovery and deployment identities where practical. Prefer managed identity or workload identity federation for automation.
-- Authorized Environments: See Project-Specific Exceptions for ALZ-17. Dedicated ALZ Docker Sandbox (`alz`) and its container for development execution; approved Azure targets only. Host inspection and authorized sandbox lifecycle management are permitted; no automatic host fallback.
+- Secret Management Mechanism: Keep workstation credentials outside the sandbox. Use host KeePassXC and KWallet for Terraform. Sandbox integration credentials and persistence require approval and verification. Protect credentials and tokens. Separate Azure MCP Server discovery and deployment identities where practical. Prefer managed identity or workload identity federation for automation.
+- Authorized Environments: Docker Sandbox `alz` for Codex-assisted development. Host for owner-operated Terraform, inspection and authorized sandbox lifecycle operations. Approved Azure targets only. No automatic environment fallback.
 - Authorized External Services: Azure, Microsoft Entra ID, GitHub, Jira and required trusted tool and provider distribution services are project-relevant; sandbox access and permissions require approval and verification. Azure MCP Server must initially use read-only discovery and least-privilege Azure RBAC. Verify effective identity and permissions; do not enable write tools without separate approval.
 - Network Access Policy: Pending sandbox configuration; restrict access to approved destinations and operations. Do not bypass restrictions.
 - Data Protection Requirements: Protect Terraform state, plan files, credentials and sensitive configuration; do not commit or disclose them.
@@ -3732,7 +3732,7 @@ Terraform resource identifiers describe resource roles rather than implementatio
 **Primary Purpose:** Establish project-specific
 development environment requirements and constraints.
 
-Use the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository, and its container for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment and Azure verification. Configure and verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server and required providers before dependent execution. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document tool versions, workspace access, persistence, network policy, authentication and lifecycle procedures in `docs/docker-sandbox.md`. Sandbox readiness remains pending ALZ-16 verification. Host inspection and authorized sandbox lifecycle management are permitted; do not automatically fall back to host development execution.
+Use the dedicated Docker Sandbox `alz` associated with AzureLandingZone for Codex-assisted development. Verify applicable tools, identities and access before dependent operations. Terraform initialization, formatting, validation, planning and authorized deployment run only on the host. Provider authentication and backend checks belong there too. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document versions, workspace access, persistence, network policy, authentication and lifecycle in `docs/docker-sandbox.md`. ALZ-16 operational verification remains pending. No automatic host fallback for sandbox work.
 
 ### 6. Implementation Constraints
 
@@ -3760,11 +3760,11 @@ Provide shell commands on a single line where practical. Consult official vendor
 **Primary Purpose:** Document explicitly approved
 exceptions to general development standards.
 
-ALZ-17 (Decision 016 in `docs/architecture.md`) qualifies the standard
-`alz` execution rule solely for documenting and verifying local authentication.
+Historical ALZ-17 exception ([Decision 016](docs/architecture.md#decision-016)).
+Current host Terraform policy is defined above. The original verification was limited.
 
-- Codex uses `alz-17` for documentation and static checks only. No Azure
-  access, Terraform execution or transfer of workstation credentials.
+- Codex used the retired `alz-17` sandbox for documentation and static checks
+  only, without Azure access, Terraform execution or workstation credentials.
 - The owner used the workstation's KDE session for KeePassXC and KWallet
   integration through the Python launcher. Scope was initialization,
   validation and a non-deploying plan in `platform/management` targeting

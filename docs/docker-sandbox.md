@@ -4,13 +4,13 @@
 
 ALZ-16 establishes a secure, reproducible development environment for AzureLandingZone. This document defines approved requirements and the assessment, configuration, and validation sequence. It is not yet an operational setup tutorial.
 
-**Status:** Planned configuration; operational readiness pending validation.
+**Status:** Codex-assisted development in `alz` is in use. ALZ-16 operational acceptance remains pending. All Terraform execution, including formatting, validation and backend access, belongs on the host. Use KeePassXC and KWallet only when authentication is required.
 
 PowerShell, Ansible, Azure budgets, temporary lab infrastructure, hybrid identity, Active Directory migration, disaster recovery, and automated lab deployment and destruction are outside ALZ-16.
 
 ### ALZ-17 documentation boundary
 
-The owner approved `alz-17` for documentation and static checks only. It has no authorization for Terraform execution or Azure authentication. The standard development sandbox is `alz`, with ALZ-16 readiness still pending.
+The retired `alz-17` sandbox was authorized only for ALZ-17 documentation and static checks. It had no Azure or Terraform authorization.
 
 [Decision 016](architecture.md#decision-016) records the owner’s workstation verification through a non-deploying Development plan. Keep the Python launcher session, KeePassXC database, KWallet access and credentials outside the sandbox. The exception grants no general host fallback.
 
@@ -18,12 +18,12 @@ The owner approved `alz-17` for documentation and static checks only. It has no 
 
 | Component | Intended responsibility |
 | --- | --- |
-| Host workstation | Repository workspace, environment inspection, authorized sandbox lifecycle management |
-| Docker Sandbox (`alz`) | Dedicated ALZ development execution environment |
+| Host workstation | Shared workspace, authorized sandbox lifecycle and owner-operated Terraform |
+| Docker Sandbox (`alz`) | Codex-assisted development and static documentation checks |
 | Codex | Repository-aware implementation within approved scope |
 | Git | Repository inspection and owner-authorized workflow |
-| Terraform | Infrastructure management and remote state access |
-| Azure CLI | Authorized Azure operations and verification |
+| Terraform | Host only, including authentication and state operations |
+| Azure CLI | Historical scoped REST client use documented below |
 | Azure MCP Server | Initial read-only Azure discovery |
 | ChatGPT, Jira, GitHub | Planning, work tracking, review, and source control integration |
 
@@ -46,11 +46,10 @@ Complete assessment after documentation approval and before installation or conf
 
 | Tool | Validation requirement | Status |
 | --- | --- | --- |
-| Docker Sandboxes | Supported version and dedicated sandbox lifecycle | Pending |
-| Codex | Available and authenticated within the sandbox | Pending |
-| Git | Repository access and approved workflow | Pending |
-| Terraform CLI | Compatible version and required providers | Pending |
-| Azure CLI | Available and authenticated within the sandbox | Pending |
+| Docker Sandboxes | Supported version and dedicated sandbox lifecycle | Existing workspace observed, lifecycle pending |
+| Codex | Availability in the shared workspace | Session observed, reproducibility pending |
+| Git | Repository access and approved workflow | Local inspection verified, full workflow pending |
+| Jira and GitHub | Approved integration capabilities | Jira reads verified, broader checks pending |
 | Azure MCP Server | Supported read-only configuration and discovery tools | Pending |
 
 Record verified versions, installation sources, dependencies, and configuration after assessment. Obtain owner approval before installations or upgrades.
@@ -59,7 +58,7 @@ Record verified versions, installation sources, dependencies, and configuration 
 
 Maintain version-controlled, non-sensitive configuration and setup procedures. The configuration format, file locations, installation commands, and version constraints remain pending assessment and approval.
 
-Create the dedicated sandbox named `alz`, associate it with the repository, configure the approved tools, and verify persistence and isolation. Document how to reproduce the environment without copying credentials or relying on undocumented manual changes.
+Document how to reproduce the existing `alz` workspace and verify persistence and isolation without copying credentials or relying on undocumented manual changes. Obtain approval before configuration changes.
 
 ## Authentication and Credential Management
 
@@ -72,7 +71,7 @@ Create the dedicated sandbox named `alz`, associate it with the repository, conf
 
 ### Dynamic host credential injection
 
-Azure Key Vault remains the preferred centralized secret store. Docker Sandbox dynamic host credential injection is an approved fallback for supported API clients. The two can complement each other. Minimize sandbox exposure by keeping credentials on the host and supplying only non-secret markers to clients. Establish Terraform AzureRM provider and Management backend authentication independently. This decision leaves the approved ALZ-18 deployment plan and execution boundaries unchanged.
+Decision 015 records host injection as a fallback for supported API clients. The procedures below are historical evidence for ALZ-18. They confer no current access authorization. Only non-secret markers reached the sandbox clients. Centralized Key Vault remains planned. Neither injection nor Key Vault is a sandbox Terraform prerequisite.
 
 The [ALZ-18 review](reports/ALZ-18/credential-injection-review.md) records the verified credential injection mechanism and its operational limitations.
 
@@ -126,13 +125,13 @@ The server version, installation method, transport, client configuration, authen
 
 ## Network Access and Isolation
 
-Restrict workspace and network access to approved resources and destinations. Assess access needed for GitHub, Codex, trusted package sources, Terraform providers, Azure authentication and APIs, and the remote state backend. Verify actual sandbox isolation and workspace persistence; do not assume shared files are protected from modification. Document approved network policy and exceptions.
+Restrict workspace and network access to approved resources and destinations. Assess GitHub, Jira, Codex, trusted package sources and separately approved discovery endpoints. Verify isolation and workspace persistence. Document approved network policy and exceptions.
 
 ## Terraform Remote State Access
 
-The [ALZ-18 scoped Blob REST check](reports/ALZ-18/remote-state-readiness.md) established a container listing for a temporary key prefix in `alz`. Neither that listing nor the ARM read establishes Terraform provider authentication, backend access or locking in the sandbox. Verify these independently under ALZ-16.
+The [ALZ-18 Blob REST check](reports/ALZ-18/remote-state-readiness.md) in `alz` returned HTTP 200 with zero entries for the temporary Development prefix. The properties request returned HTTP 404 (`BlobNotFound`). These observations establish neither current ownership nor availability. The [ARM checks](reports/ALZ-18/local-configuration-report.md) covered subscription listing and scoped metadata reads.
 
-Preserve existing independent Terraform states and the Management subscription backend. Verify backend configuration and effective access using the existing repository configuration. Do not migrate, overwrite, delete, or modify state during readiness validation. Any backend initialization or validation that could create or change remote state requires explicit approval; select non-mutating checks first. Do not run infrastructure deployment or destruction as a readiness test.
+Those reads establish no Terraform credentials, backend access, locking or write capability. ALZ-16 requires no sandbox Terraform checks. Preserve the Management backend and independent states. Never initialize, migrate, modify or destroy state or infrastructure as a sandbox readiness test.
 
 ## Sandbox Lifecycle Management
 
@@ -152,9 +151,8 @@ Execute incrementally with owner approval at phase boundaries. Record actual res
 - [ ] Environment assessment completed and configuration approach approved.
 - [ ] Jira and GitHub integration capabilities verified.
 - [ ] Dedicated sandbox operational; workspace, isolation, network, and persistence verified.
-- [ ] Required tooling and Terraform provider availability verified.
-- [ ] Azure authentication, subscription targeting, and effective permissions verified.
-- [ ] Existing remote Terraform backend access verified without unauthorized state changes.
+- [ ] Development tools and approved integrations verified.
+- [ ] For authorized discovery, identity, subscription scope and effective permissions verified.
 - [ ] Azure MCP Server read-only configuration, RBAC, and supported discovery queries verified.
 - [ ] Credential boundaries and reproducible setup and lifecycle procedures verified.
 - [ ] Git workflow and agent approval boundaries verified.
