@@ -1,0 +1,11 @@
+schemaVersion: "1"
+name: alz
+agent: codex
+workspace: .
+
+sandboxOptions:
+  cpus: 4
+  memory: 8g
+
+kits:
+  - ./sandbox/azure-tools

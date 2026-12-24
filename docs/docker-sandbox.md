@@ -2,7 +2,7 @@
 
 ## Purpose and Scope
 
-ALZ-16 establishes a secure, reproducible development environment for AzureLandingZone. This document defines approved requirements and the assessment, configuration, and validation sequence. It is not yet an operational setup tutorial.
+ALZ-16 establishes a secure, reproducible development environment for AzureLandingZone. This guide separates the existing workspace from the final recipe in [sbxenv.yaml](../sbxenv.yaml). The revised kit has not undergone a fresh build. See the [implementation review](reports/ALZ-16/implementation-review.md) for evidence and outstanding criteria.
 
 **Status:** Codex-assisted development in `alz` is in use. ALZ-16 operational acceptance remains pending. All Terraform execution, including formatting, validation and backend access, belongs on the host. Use KeePassXC and KWallet only when authentication is required.
 
@@ -23,8 +23,8 @@ The retired `alz-17` sandbox was authorized only for ALZ-17 documentation and st
 | Codex | Repository-aware implementation within approved scope |
 | Git | Repository inspection and owner-authorized workflow |
 | Terraform | Host only, including authentication and state operations |
-| Azure CLI | Historical scoped REST client use documented below |
-| Azure MCP Server | Initial read-only Azure discovery |
+| Azure CLI | CLI binary supplied for separately approved operations |
+| Azure MCP Server | Host-side read-only discovery through the MCP gateway |
 | ChatGPT, Jira, GitHub | Planning, work tracking, review, and source control integration |
 
 The sandbox is associated with the AzureLandingZone repository. Shared workspace changes may affect persistent host files. Host execution is not an automatic fallback for development operations.
@@ -49,16 +49,33 @@ Complete assessment after documentation approval and before installation or conf
 | Docker Sandboxes | Supported version and dedicated sandbox lifecycle | Existing workspace observed, lifecycle pending |
 | Codex | Availability in the shared workspace | Session observed, reproducibility pending |
 | Git | Repository access and approved workflow | Local inspection verified, full workflow pending |
-| Jira and GitHub | Approved integration capabilities | Jira reads verified, broader checks pending |
-| Azure MCP Server | Supported read-only configuration and discovery tools | Pending |
+| Jira and GitHub | Approved integration capabilities | Codex reads and ChatGPT creation, description edits and comments confirmed. Transition attribution and GitHub scope pending |
+| Azure MCP Server | Supported read-only configuration and discovery tools | Host installation with discovery through `alz-azure` |
 
 Record verified versions, installation sources, dependencies, and configuration after assessment. Obtain owner approval before installations or upgrades.
 
 ## Sandbox Configuration and Reproducibility
 
-Maintain version-controlled, non-sensitive configuration and setup procedures. The configuration format, file locations, installation commands, and version constraints remain pending assessment and approval.
+### Repository inputs
 
-Document how to reproduce the existing `alz` workspace and verify persistence and isolation without copying credentials or relying on undocumented manual changes. Obtain approval before configuration changes.
+Use the standard [sbxenv.yaml](../sbxenv.yaml) from the host repository root.
+
+| File | Configuration for a new workspace |
+| --- | --- |
+| `sbxenv.yaml` | Environment schema 1, local sandbox `alz`, built-in Codex agent, repository workspace `.`, four CPUs, `8g` memory and one local kit. |
+| [Azure tools mixin](../sandbox/azure-tools/azure-tools.yaml) | Kit schema 3 for Linux AMD64. Builds from Debian Trixie slim and extracts Azure CLI 2.94.1 (Bookworm AMD64). |
+
+The build checks the CLI package with SHA-256 before extraction. The base image, Debian packages and built-in workload follow upstream versions. Record resolved versions when building. The recipe specifies tool selection without guaranteeing identical image bytes. Direct package extraction skips dependency resolution. Verify compatibility on a fresh build.
+
+The definition requires no temporary directory, additional workspace, credential file, host command or automatic network grant. It supplies no Terraform binary and registers no MCP server. Keep KeePassXC, KWallet, workstation sessions and deployment credentials on the host. Never put secrets in the shared checkout. Existing guest files, bindings and policies persist independently of edits to these files.
+
+### Prerequisites and evidence
+
+The historical target was Docker Sandboxes 0.55.0. Confirm local support for [environment files](https://docs.docker.com/sandboxes-cli/configuration/environment-files/) and [tool mixins](https://docs.docker.com/sandboxes/kits/author/tool-mixins/) before use. The builder needs the Docker kit frontend, base image, Debian repositories and `packages.microsoft.com`. Builder dependencies do not authorize guest network access. Review effective policy and approved agent authentication separately.
+
+**Observed previously.** [ALZ-21](reports/ALZ-21/validation-report.md) records use of Codex and Git in `alz` and resumption with temporary inputs. That workaround applies only to the old environment. The existing guest kit metadata includes Terraform. Editing the recipe does not uninstall it. Never invoke it in the sandbox.
+
+**Pending.** A fresh build without those inputs, tool startup, lifecycle behavior and isolation remain unverified. Do not remove old host paths or bindings based on this edit.
 
 ## Authentication and Credential Management
 
@@ -110,9 +127,11 @@ Azure CLI skips automatic authorization and sends the literal Bearer prefix with
 
 ## Azure MCP Server
 
-Configure the local Azure MCP Server for initial read-only discovery using supported read-only settings and least-privilege Azure RBAC. Both controls must be verified; tool-level read-only configuration does not replace Azure authorization.
+Azure MCP Server 3.0.3 runs on the host. Codex accesses it through the `alz-azure` MCP connection. The dedicated service principal has Azure Reader access. Its credentials stay on the host and are retrieved through KWallet and KeePassXC. KWallet unlocks KeePassXC for host-side credential retrieval. The owner established a rotation policy for the discovery principal. Keep deployment credentials separate.
 
-Validate supported discovery operations across approved Management, Connectivity, and Development subscriptions:
+The MCP gateway exposes the registered `alz-azure` connection to Codex. The sandbox needs no local MCP registration, server binary or Azure CLI login for this path. The [inventory](reports/ALZ-16/mcp-validation-report.md) records successful reads with `subscription_list`, `group_list` and `group_resource_list` across 3 enabled subscriptions, 7 resource groups and 12 resources. Direct server lookup was unavailable.
+
+Discovery scope for Management, Connectivity and Development includes the following items. The inventory establishes only the recorded reads.
 
 - Subscriptions, Resource Groups, and resources.
 - Virtual Networks and subnets.
@@ -121,7 +140,7 @@ Validate supported discovery operations across approved Management, Connectivity
 
 Record unsupported queries or missing permissions as limitations. Do not grant additional permissions or enable write operations without owner approval. Verify the selected identity and read-only configuration without attempting a destructive operation against live infrastructure.
 
-The server version, installation method, transport, client configuration, authentication mechanism, and effective RBAC assignments remain pending assessment.
+Verify server read-only settings and effective Azure RBAC separately.
 
 ## Network Access and Isolation
 
@@ -135,9 +154,15 @@ Those reads establish no Terraform credentials, backend access, locking or write
 
 ## Sandbox Lifecycle Management
 
-Document verified procedures for creation, start or resume, stop, inspection, updates, recreation, and removal. Establish which workspace files, tool installations, configuration, and authentication data persist across each operation. Verify recovery and reproducibility without risking unrelated workspaces or existing Azure resources. Obtain approval before lifecycle operations that modify the environment or remove data.
+### Host procedures awaiting operational validation
 
-Exact commands and recovery procedures will be added after assessment and validation against the installed Docker Sandboxes version.
+These are separate owner operations. Use the host repository root and local Docker Sandboxes context. Confirm the target and installed CLI support first. The original ALZ-16 command checklist is historical. Use `sbx env run sbxenv.yaml` for approved creation or resumption. No lifecycle action is authorized by this guide.
+
+1. **Inspect.** Review the environment plan, existing `alz` workspace mapping, kits, mounts, network policy and binding names. Redact sensitive output. Stop on unexpected access, credentials or workspace paths.
+2. **Create or resume.** With approval, run the explicit environment file. [Docker documents](https://docs.docker.com/reference/cli/sbx/env/run/) creation when absent and reattachment without reprovisioning when present. An existing sandbox may still depend on its original mount. Reattachment cannot validate the revised recipe.
+3. **Stop and resume.** Save work first. [Stop](https://docs.docker.com/reference/cli/sbx/stop/) retains guest state. Resume through the same environment file. Compare host workspace, guest tools, policy and approved authentication scope with the pre-stop inventory.
+4. **Update or recreate.** Review changes and plan output first. Preserve host work, untracked files, the stash and necessary guest-only data outside the disposable guest. Confirm a usable recovery copy and a known-good configuration before separately authorizing removal. Never copy credentials into the repository. [Removal](https://docs.docker.com/reference/cli/sbx/rm/) deletes guest state and sandbox-scoped secrets and can remove a sandbox Git remote. Host mounts survive. Treat removal as destructive.
+5. **Recover and verify.** After authorized removal, create from the reviewed files. Confirm workspace persistence, absence of the temporary mount and Terraform, Azure CLI 2.94.1, Codex and Git availability, and isolation. If creation fails, preserve sanitized diagnostics and stop. Restore only approved non-sensitive files from the recovery copy. Obtain owner review before retrying or re-establishing bindings. Never restore the historical kit wholesale.
 
 ## Security and Authorization Boundaries
 
@@ -147,7 +172,7 @@ Follow the project-specific requirements in [AGENTS.md](../AGENTS.md). The proje
 
 Execute incrementally with owner approval at phase boundaries. Record actual results, limitations, and decisions in ALZ-16.
 
-- [ ] Documentation approved and synchronized.
+- [x] Baseline documentation approved and synchronized under ALZ-21.
 - [ ] Environment assessment completed and configuration approach approved.
 - [ ] Jira and GitHub integration capabilities verified.
 - [ ] Dedicated sandbox operational; workspace, isolation, network, and persistence verified.
@@ -156,7 +181,9 @@ Execute incrementally with owner approval at phase boundaries. Record actual res
 - [ ] Azure MCP Server read-only configuration, RBAC, and supported discovery queries verified.
 - [ ] Credential boundaries and reproducible setup and lifecycle procedures verified.
 - [ ] Git workflow and agent approval boundaries verified.
-- [ ] Documentation reconciled with verified configuration and validation results.
+- [x] Repository guidance reconciled with the available ALZ-16 evidence.
+- [x] Host Terraform launcher regression passed, including the `Azure - Terraform` Konsole profile (owner-reported).
+- [x] MCP subscription, resource group and resource listing succeeded.
 - [ ] Project owner acceptance obtained.
 
 ## Official Vendor Documentation
