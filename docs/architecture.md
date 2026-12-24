@@ -10,7 +10,7 @@ The repository is organized into independent deployment units. Each deployment o
 
 ## Management Group Hierarchy
 
-The following hierarchy records the documented initial design. Current deployed membership and hierarchy require verification against Azure.
+ALZ-7 and ALZ-8 implemented these groups and subscription associations in [Management Groups](../management-groups/README.md). Each leaf group contains its namesake subscription. The diagram shows configuration, without a live membership check.
 
 ```text
 Tenant Root
@@ -39,9 +39,9 @@ The Management subscription hosts shared platform services that support the oper
 
 ### Centralized Azure Key Vault
 
-Azure Key Vault provides centralized, secure storage and retrieval of credentials and secrets used by authorized platform services and automation.
+Centralized Key Vault is planned under [ALZ-18](reports/ALZ-18/implementation-plan.md), deferred until after ALZ-16. The committed Platform Management root defines inputs and providers only. It contains no vault or other managed resources.
 
-The permanent deployment uses the following configuration:
+The planned permanent deployment has these settings.
 
 | Setting | Configuration |
 |---|---|
@@ -53,13 +53,13 @@ The permanent deployment uses the following configuration:
 | Soft delete | Enabled |
 | Purge protection | Enabled |
 
-Azure Key Vault infrastructure is managed through Terraform using a reusable module. Secret values are managed independently of Terraform to prevent their inclusion in Terraform state.
+The design uses a reusable module and grants the owner Key Vault Secrets Officer at vault scope. Secret values stay outside Terraform and its state.
 
 Access is restricted to authorized identities following the principle of least privilege.
 
-The implementation is initially deployed and validated in the Development subscription using independent Terraform state. Purge protection is disabled for the temporary deployment to support authorized cleanup.
+The plan calls for temporary validation in Development with independent state and purge protection disabled to support authorized cleanup.
 
-Following successful validation and approved cleanup, the permanent Azure Key Vault is deployed in the Management subscription using the same reusable Terraform configuration.
+Permanent deployment in Management requires successful validation, accepted cleanup and separate owner approval. Both phases use the same configuration.
 
 ---
 
@@ -67,7 +67,7 @@ Following successful validation and approved cleanup, the permanent Azure Key Va
 
 The Connectivity subscription hosts the Hub Virtual Network that provides the centralized networking foundation for the Azure Landing Zone. Workload virtual machines are hosted in Landing Zone subscriptions, not in the Connectivity subscription.
 
-The intended network topology is hub-and-spoke, with workload Virtual Networks in their respective Landing Zone subscriptions. The Hub and Development Virtual Networks are in East US 2. Virtual Networks are regional resources; the availability zone placement of attached resources is determined separately. The existence of both Virtual Networks does not by itself establish peering or routing. Those configurations must be verified independently.
+The hub and Development spoke are regional Virtual Networks in East US 2. Availability zones apply separately to attached resources. The Development root defines peering in both directions. Live connectivity and effective routes require separate verification.
 
 ```text
 Connectivity Subscription
@@ -100,26 +100,34 @@ The monitoring deployment centralizes Activity Logs from the Management, Connect
 
 ---
 
+## Development Landing Zone
+
+The [Development root](../landing-zones/development/README.md) owns the spoke Resource Group, Virtual Network and Development subnet. It associates both a Network Security Group and a Route Table with that subnet. It also owns the Development-to-hub and hub-to-Development peerings across subscription boundaries.
+
+## JobAssistant
+
+[Application hosting](../applications/jobassistant/development/README.md) owns a separate Resource Group, App Service Plan and Linux Web App. Its diagnostic setting sends HTTP, console and platform logs to the shared Log Analytics Workspace discovered through the Management provider. Spoke peering alone does not connect App Service to the VNet.
+
+Terraform sets `ConnectionStrings__JobAssistant` for persistent SQLite storage at `/home/data/jobassistant.db`. The application creates the directory and database and runs Entity Framework Core migrations. Keep a single App Service instance while using this file.
+
+The independent [GitHub OIDC root](../applications/jobassistant/github-oidc/README.md) manages the Entra application, service principal and federated credential. The identity receives Website Contributor on the application Resource Group. The application repository's CI/CD workflow status remains unverified.
+
+---
+
 ## Development Environment
 
-The intended ALZ development environment is a dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository on the host. ALZ-16 establishes this environment; configuration and operational readiness remain pending verification.
+Under ALZ-21, the owner runs all Terraform commands exclusively on the host. Retrieve credentials only for operations requiring authentication. This policy takes precedence over earlier deployment procedures. Keep workstation credentials outside Docker Sandbox `alz`.
 
 ```text
 Host
+├── Owner session → Terraform → Azure resources and Management backend
 ├── AzureLandingZone repository (shared workspace)
-└── Docker Sandbox: alz
-    ├── Codex and Git
-    ├── Terraform and Azure CLI
-    │   └── Azure infrastructure and Management remote state
-    └── Azure MCP Server
-        └── Read-only Azure discovery
+└── Docker Sandbox alz
+    ├── Codex and Git for assisted development
+    └── Azure MCP Server discovery (pending verification)
 ```
 
-The diagram represents intended logical relationships, not a verified runtime configuration. The exact workspace sharing, persistence, network policy, tooling installation and authentication mechanisms will be determined during environment assessment and approved before configuration.
-
-Terraform owns infrastructure deployment. Azure CLI supports authorized Azure operations and verification. Azure MCP Server provides initial read-only discovery across approved Azure subscriptions, subject to supported tools and effective Azure RBAC. Separate discovery and deployment identities where practical; read-only MCP configuration does not replace least-privilege RBAC.
-
-Shared workspace changes may affect persistent host files. Host inspection and explicitly authorized sandbox lifecycle operations are permitted, but host-based development execution is not an automatic fallback. Existing Azure infrastructure and Terraform state must be preserved during readiness validation.
+Shared edits can affect host files. ALZ-16 still covers reproducibility, isolation, persistence, network and integration checks. Azure MCP discovery requires supported read-only settings and least-privilege RBAC. Separate discovery and deployment identities where practical. Preserve state and infrastructure during checks. Host validation includes target and backend checks, plan review and separate approval before any apply.
 
 See `docs/engineering-principles.md` for engineering standards and [the sandbox guide](docker-sandbox.md) for configuration and lifecycle procedures.
 
@@ -127,7 +135,7 @@ See `docs/engineering-principles.md` for engineering standards and [the sandbox 
 
 ## Repository Structure
 
-The following layout includes the approved documentation additions pending repository integration. Directory entries do not imply that a deployment has been implemented.
+The tree includes intended directories. `modules/`, its `key-vault/` subdirectory, `scripts/` and `shared/` have no tracked implementations yet.
 
 ```text
 AzureLandingZone/
@@ -157,6 +165,7 @@ AzureLandingZone/
 │   ├── docker-sandbox.md
 │   ├── engineering-principles.md
 │   ├── project-instructions.md
+│   ├── tutorials/
 │   └── reports/
 ├── scripts/
 ├── AGENTS.md
@@ -225,13 +234,14 @@ Modules should never assume where they are being deployed. They simply create in
 
 ## Terraform State Strategy
 
-Terraform state will be stored in the **Management** subscription.
+ALZ-6 established the Azure Storage backend in Management. The eight deployment roots use independent state. Platform Management specifies separate keys for temporary Development and permanent Management. These names describe configuration, without asserting which blobs exist today.
 
-Each deployment maintains an independent state file.
+The Management backend example selects the temporary Development key.
 
 ```text
 bootstrap.tfstate
 management-groups.tfstate
+platform-management-development.tfstate
 platform-management.tfstate
 platform-connectivity.tfstate
 platform-monitoring.tfstate
@@ -254,13 +264,13 @@ Benefits of separating state:
 
 The bootstrap deployment is responsible for creating the Terraform backend.
 
-Initially it will use **local state** to create:
+Bootstrap initially used local state to provision the backend.
 
 - Resource Group
 - Storage Account
 - Blob Container
 
-Once complete, all remaining deployments will use the remote backend.
+The bootstrap procedure then migrates its state to Azure Storage. Subsequent operations use the remote backend.
 
 ---
 
@@ -311,6 +321,8 @@ The goal is to make Terraform code read naturally and clearly communicate the pu
 ---
 
 ## Current Design Decisions
+
+**Reading the record.** Decisions 014–016 preserve earlier sandbox execution rules, API credential injection and limited workstation verification. For current execution and validation, follow [Development Environment](#development-environment) and [Terraform Authentication](#terraform-authentication). Historical approvals do not authorize new operations.
 
 ### Decision 001
 
@@ -496,7 +508,7 @@ Possible future additions include:
 
 ## Terraform Authentication
 
-[Decision 016](#decision-016) covers the owner-operated local workflow. The `alz-17` sandbox is restricted to ALZ-17 documentation. Standard development execution requires the dedicated Docker Sandbox `alz`, as defined in `AGENTS.md` and `docs/engineering-principles.md`. ARM metadata reads through host injection succeeded. In `alz`, broader tooling, network access, Terraform authentication and remote state readiness remain pending verification. Azure MCP Server discovery requires supported read-only configuration and least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host execution is not an automatic fallback.
+All Terraform execution and authentication belong on the host using the [KeePassXC and KWallet workflow](tutorials/terraform-keepassxc-authentication.md). The retired `alz-17` sandbox supported documentation only. [Decision 016](#decision-016) records the owner's temporary Development plan with the Management backend. The tested revision was unrecorded. No apply or migration occurred, and other deployments require their own checks and approvals.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
@@ -505,8 +517,8 @@ JobAssistant GitHub Actions authentication uses Microsoft Entra Workload Identit
 Authentication strategy:
 
 ```text
-Owner-local Terraform         -> Dedicated service principal, Decision 016 limits
-Sandbox Development           -> Scoped ARM and Blob REST reads, Terraform pending
+Host Terraform                -> Dedicated service principal via KeePassXC and KWallet
+Sandbox alz                   -> Codex-assisted development, no Terraform credentials
 Azure MCP Server discovery    -> Read-only access; identity pending approval and verification
 Azure-hosted automation       -> Managed Identity
 GitHub Actions                -> Workload Identity Federation / OIDC

@@ -139,9 +139,9 @@ Follow these principles:
 
 ## Development Environment
 
-For standard development, use the dedicated Docker Sandbox named `alz`, associated with the AzureLandingZone repository, for ALZ development execution, including Terraform initialization, formatting, validation, planning, authorized deployment, and Azure verification.
+Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside the sandbox. Run every Terraform command exclusively on the host, including initialization, formatting, validation, planning and authorized deployment. Use KeePassXC and KWallet only when authentication is required.
 
-Verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server, required providers, authentication, network access, and remote state access before dependent execution. ALZ-16 readiness remains pending validation. Do not automatically fall back to host execution. Host inspection and explicitly authorized sandbox lifecycle operations are permitted.
+Verify applicable tools and access before use. Check providers, authentication and backend access on the host. ALZ-16 sandbox readiness remains pending. Do not switch environments automatically or change sandbox configuration without authorization.
 
 ### Reproducibility and Isolation
 
@@ -156,12 +156,12 @@ Verify Terraform CLI, Azure CLI, Codex, Git, Azure MCP Server, required provider
 
 The [KeePassXC tutorial](tutorials/terraform-keepassxc-authentication.md) documents the verified Python launcher and session checks.
 
-[Decision 016](architecture.md#decision-016) limits the local exception to owner verification through a non-deploying plan for temporary Development in `platform/management`. Use `alz-17` for ALZ-17 documentation only. Neither environment establishes ALZ-16 readiness or authorizes host fallback.
+The retired `alz-17` sandbox supported documentation only. [Decision 016](architecture.md#decision-016) records the owner's temporary Development plan in `platform/management`. That verification grants no deployment authority or ALZ-16 readiness.
 
-- Keep YAML settings non-secret. Use the dedicated KeePassXC Automation database. Select KWallet or explicit interactive database unlock in configuration. Never switch automatically.
+- Keep YAML settings non-secret. Use the dedicated KeePassXC Automation database with KWallet. Never switch unlock methods automatically.
 - Restrict service principal credentials to the Python-launched shell and trusted children. Avoid tracing, terminal capture and persistent exports. End child sessions and check isolation without printing values.
 - Track expiration and rotate before expiry under owner authorization. Keep secrets out of reports, Terraform configuration and state.
-- Verify the Development target independently of the Management backend and temporary state key. Preserve locking. The container role can modify multiple states. Do not apply or migrate state under this exception.
+- Verify each target independently of the backend and state key. Preserve locking. The container role can modify multiple states. Decision 016 covered the Management backend and temporary Development key only, without apply or migration.
 
 ### Authentication and Azure Discovery
 
@@ -179,7 +179,7 @@ Follow the execution and authorization requirements in `AGENTS.md`. Document san
 
 Validate infrastructure before deployment.
 
-Every logical change should follow this workflow:
+For infrastructure changes, the owner runs the Terraform steps on the host.
 
 1. Implement the change.
 2. Run `terraform fmt`.
@@ -368,7 +368,7 @@ Create new Terraform root modules using the following workflow:
    - `backend.tf.example` → `backend.tf`
    - `terraform.tfvars.example` → `terraform.tfvars`
 5. Populate the local configuration files with environment-specific values.
-6. Verify the authorized sandbox environment, target subscription, authentication, and backend configuration, then initialize the Terraform working directory:
+6. On the host, verify the authorized session, target subscription, authentication and backend configuration, then initialize the Terraform working directory.
 
    ```bash
    terraform init
