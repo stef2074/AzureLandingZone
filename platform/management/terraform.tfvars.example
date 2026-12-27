@@ -1,9 +1,11 @@
 target_subscription_id = "<DEVELOPMENT_SUBSCRIPTION_ID>"
-location               = "eastus2"
-resource_group_name    = "rg-security-test"
 
-key_vault_name                    = "kv-alz-test"
-key_vault_service_tier            = "standard"
+resource_group_name = "rg-security-test"
+location            = "eastus2"
+
+key_vault_name         = "kv-alz-test"
+key_vault_service_tier = "standard"
+
 role_based_access_control_enabled = true
 soft_delete_retention_days        = 7
 purge_protection_enabled          = false

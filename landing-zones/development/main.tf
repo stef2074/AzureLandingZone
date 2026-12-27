@@ -12,16 +12,22 @@ resource "azurerm_resource_group" "development" {
 
 resource "azurerm_virtual_network" "development" {
   name                = var.virtual_network_name
-  address_space       = [var.virtual_network_address_space]
   location            = azurerm_resource_group.development.location
   resource_group_name = azurerm_resource_group.development.name
+
+  address_space = [
+    var.virtual_network_address_space
+  ]
 }
 
 resource "azurerm_subnet" "development" {
   name                 = var.development_subnet_name
   resource_group_name  = azurerm_resource_group.development.name
   virtual_network_name = azurerm_virtual_network.development.name
-  address_prefixes     = [var.development_subnet_address_prefix]
+
+  address_prefixes = [
+    var.development_subnet_address_prefix
+  ]
 }
 
 resource "azurerm_network_security_group" "development" {

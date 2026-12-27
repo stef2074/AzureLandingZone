@@ -4,7 +4,7 @@ output "platform_management_group_id" {
 }
 
 output "management_management_group_id" {
-  description = "Resource ID of the Management Management Group."
+  description = "Resource ID of the Management Group named Management."
   value       = azurerm_management_group.management.id
 }
 

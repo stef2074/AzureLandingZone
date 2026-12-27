@@ -2,8 +2,8 @@ management_subscription_id   = "<MANAGEMENT_SUBSCRIPTION_ID>"
 connectivity_subscription_id = "<CONNECTIVITY_SUBSCRIPTION_ID>"
 development_subscription_id  = "<DEVELOPMENT_SUBSCRIPTION_ID>"
 
-location            = "eastus2"
 resource_group_name = "rg-monitoring"
+location            = "eastus2"
 
 log_analytics_workspace_name              = "law-monitoring"
 log_analytics_workspace_sku               = "PerGB2018"
