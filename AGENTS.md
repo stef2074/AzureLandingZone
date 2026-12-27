@@ -2005,7 +2005,7 @@ Project-specific validation configuration:
 - Security Validation Command: Undefined; review secrets, permissions and exposure; agree task-specific checks before execution.
 - Configuration Validation Command: `terraform validate` in each affected initialized Terraform root.
 - Infrastructure Validation Command: `terraform plan` in each affected root; review proposed changes and verify deployed resources when authorized.
-- Validation Environment: Codex uses `alz` for assisted development and static checks. The owner runs all Terraform commands exclusively on the host. Retrieve credentials through KeePassXC and KWallet only when authentication is required. Attribute owner evidence to its verified scope. ALZ-16 readiness remains pending.
+- Validation Environment: Codex uses `alz` for assisted development and static checks. The owner runs all Terraform commands exclusively on the host. Retrieve credentials through KeePassXC and KWallet only when authentication is required. Attribute owner evidence to its verified scope. ALZ-16 is closed. The owner [recreated `alz`](docs/reports/ALZ-16/sandbox-recreation-validation.md) with the shared workspace retained. A cache-free kit build, effective network isolation and stop/resume persistence remain unverified.
 - Validation Requirements: Follow documented write, terraform fmt, terraform validate, terraform plan, terraform apply workflow where applicable. Review the plan and obtain explicit deployment authorization before apply. Verify actual deployment results. Do not apply solely for documentation validation.
 
 Use established project validation commands and tools.
@@ -3732,7 +3732,7 @@ Terraform resource identifiers describe resource roles rather than implementatio
 **Primary Purpose:** Establish project-specific
 development environment requirements and constraints.
 
-Use the dedicated Docker Sandbox `alz` associated with AzureLandingZone for Codex-assisted development. Verify applicable tools, identities and access before dependent operations. Terraform initialization, formatting, validation, planning and authorized deployment run only on the host. Provider authentication and backend checks belong there too. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document versions, workspace access, persistence, network policy, authentication and lifecycle in `docs/docker-sandbox.md`. ALZ-16 operational verification remains pending. No automatic host fallback for sandbox work.
+Use the dedicated Docker Sandbox `alz` associated with AzureLandingZone for Codex-assisted development. Verify applicable tools, identities and access before dependent operations. Terraform initialization, formatting, validation, planning and authorized deployment run only on the host. Provider authentication and backend checks belong there too. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document versions, workspace access, persistence, network policy, authentication and lifecycle in `docs/docker-sandbox.md`. No automatic host fallback for sandbox work.
 
 ### 6. Implementation Constraints
 
@@ -3753,7 +3753,7 @@ Use Jira ALZ as the work-item source of truth and GitHub as the repository sourc
 **Primary Purpose:** Accommodate approved project
 requirements not addressed elsewhere in this document.
 
-Provide shell commands on a single line where practical. Consult official vendor command documentation rather than requesting command help output from the project owner; request local output only when needed to verify actual environment state. Keep ChatGPT project sources synchronized with approved repository documentation. For ALZ-16, obtain approval of the relevant project documentation before environment assessment or sandbox configuration. Treat ALZ-16 sandbox readiness as pending, not completed.
+Provide shell commands on a single line where practical. Consult official vendor command documentation rather than requesting command help output from the project owner; request local output only when needed to verify actual environment state. Keep ChatGPT project sources synchronized with approved repository documentation. ALZ-16 closure grants no additional authorization.
 
 ### 9. Project-Specific Exceptions
 

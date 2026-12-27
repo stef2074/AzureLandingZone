@@ -2,7 +2,11 @@
 
 The owner verified this workflow on SS-Ultra with Fedora Linux, KDE Plasma and Konsole. A private Python launcher opens a shell for one configured deployment. KWallet unlocks the KeePassXC database. Microsoft Entra authenticates the service principal whose credentials are stored inside it. These are separate steps, so a successful database check alone says nothing about Azure permissions.
 
-**Scope.** [Decision 016](../architecture.md#decision-016) covers the owner's verification through a non-deploying plan for temporary Development in [Platform Management](../../platform/management/README.md). The commands below document that workstation procedure. Obtain separate authorization before any repeat run, credential change or permission change. Do not run them in the documentation checkout or sandbox `alz-17`. The standard `alz` sandbox still awaits ALZ-16 verification. This exception grants no general host fallback.
+**Scope.** [Decision 016](../architecture.md#decision-016) covers the owner's verification through a non-deploying plan for temporary Development in [Platform Management](../../platform/management/README.md). The commands below document that workstation procedure. Obtain separate authorization before any repeat run, credential change or permission change. Do not run them in the documentation checkout or any sandbox. The retired `alz-17` sandbox supported documentation only. This exception grants no general host fallback.
+
+**Sandbox validation.** After ALZ-16 closed, the owner [recreated `alz`](../reports/ALZ-16/sandbox-recreation-validation.md) with the repository workspace retained and confirmed through `sbx inspect alz` that the host-registered Azure MCP connection `alz-azure` loaded automatically. Codex used `subscription_list` to discover three enabled subscriptions (Management, Connectivity and Development). This verified read access for that query alone. It established no Terraform authentication, backend access, locking or write permissions. Cache-free kit building, effective network isolation and stop/resume persistence remain unverified.
+
+**Host only.** The owner runs every Terraform command on the host, including formatting and validation. Keep the authenticated launcher session, KeePassXC database, KWallet access and credentials outside the sandbox. Retrieve credentials only when authentication is required.
 
 ## Identity and state boundaries
 
@@ -37,21 +41,17 @@ Use the existing Management backend resource group and storage account in the se
 
 ## Workstation prerequisites
 
-Use a trusted, private KDE session. Disable tracing and terminal recording. The launcher needs Python 3 with PyYAML, Terraform, `keepassxc-cli` and, for KWallet mode, `secret-tool`. Verify the interpreter used by Konsole has PyYAML available. The launcher is maintained outside ALZ at `~/Code/Private/Python/Azure/`.
+Use a trusted, private KDE session. Disable tracing and terminal recording. The launcher needs Python 3 with PyYAML, Terraform, `keepassxc-cli` and, for KWallet mode, `secret-tool`. Verify the interpreter used by Konsole has PyYAML available. The launcher is maintained outside ALZ at `~/Code/Private/Python/Azure/`. The following tree shows selected paths.
 
 ```text
 Azure/
 ├── __main__.py
-├── constants.py
-├── messages.py
-├── validation.py
-├── yaml_loader.py
-├── Config/
-│   └── deployments.yaml
+├── config/
+│   ├── terraform.yaml
+│   └── mcp.yaml
+├── MCP/
+├── shared/
 └── Terraform/
-    ├── __init__.py
-    ├── authentication.py
-    └── session.py
 ```
 
 Review the launcher, selected configuration, Terraform root and provider provenance before giving them access to credentials. Keep private files outside the shared checkout.
@@ -74,7 +74,7 @@ The master password unlocks the database. The client secret authenticates to Ent
 Automation
 └── Azure
     └── Terraform
-        └── ALZ Terraform Service Principal
+        └── Terraform Service Principal
 ```
 
 The entry username holds the Microsoft Entra application client ID. Its password holds the client secret value. The application object ID and the secret's name or ID cannot replace these values.
@@ -115,7 +115,7 @@ The pipe sends the password directly to the database command. `pipefail` makes a
 
 ## Select the deployment in YAML
 
-The default file is `Config/deployments.yaml` under the launcher directory. Substitute the approved tenant and Development subscription identifiers privately. The entry path starts inside the database. No credential value belongs in YAML.
+The Terraform configuration file is `config/terraform.yaml` under the launcher directory. Substitute the approved tenant and Development subscription identifiers privately. The entry path starts inside the database. No credential value belongs in YAML.
 
 ```yaml
 operation: terraform
@@ -133,7 +133,7 @@ deployment:
   working_directory: ~/Code/AzureLandingZone/platform/management
   keepass:
     database: ~/Documents/KeePassXC/Automation.kdbx
-    entry: Azure/Terraform/ALZ Terraform Service Principal
+    entry: Azure/Terraform/Terraform Service Principal
     authentication: kwallet
 ```
 

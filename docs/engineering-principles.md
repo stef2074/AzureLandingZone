@@ -141,7 +141,7 @@ Follow these principles:
 
 Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside the sandbox. Run every Terraform command exclusively on the host, including initialization, formatting, validation, planning and authorized deployment. Use KeePassXC and KWallet only when authentication is required.
 
-Verify applicable tools and access before use. Check providers, authentication and backend access on the host. ALZ-16 sandbox readiness remains pending. Do not switch environments automatically or change sandbox configuration without authorization.
+Verify applicable tools and access before use. Check providers, authentication and backend access on the host. ALZ-16 is closed. The owner [recreated `alz`](reports/ALZ-16/sandbox-recreation-validation.md) with the shared workspace retained. A cache-free kit build, effective network isolation and stop/resume persistence remain unverified. Do not switch environments automatically or change sandbox configuration without authorization.
 
 ### Reproducibility and Isolation
 
@@ -242,7 +242,7 @@ Well-defined Jira work items reduce scope creep, improve consistency, and establ
 
 ## Documentation
 
-Documentation should evolve with the implementation. Architectural decisions, engineering practices, and module documentation should be updated as features are implemented. Approve relevant documentation and standards before dependent implementation. For ALZ-16, complete and approve the preparatory documentation before environment assessment. Reconcile documented procedures with verified implementation results before task completion. Distinguish intended configuration from validated configuration.
+Documentation should evolve with the implementation. Architectural decisions, engineering practices, and module documentation should be updated as features are implemented. Approve relevant documentation and standards before dependent implementation. Reconcile documented procedures with verified implementation results before task completion. Distinguish intended configuration from validated configuration.
 
 The repository should include:
 

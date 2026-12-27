@@ -96,7 +96,7 @@ The [ALZ-18 review](reports/ALZ-18/credential-injection-review.md) records the v
 
 #### Host registration commands
 
-The project owner ran these commands successfully on SS-Ultra and verified both sandbox-scoped registrations in the listing. This is a record of the existing setup. Do not repeat registration during Increment 2B.
+During the ALZ-18 check, the owner ran these commands successfully on SS-Ultra and verified both sandbox-scoped registrations in the listing. The recreated `alz` sandbox had no sandbox secret registrations. Do not repeat registration during Increment 2B.
 
 ```sh
 sbx secret set-custom --sandbox alz --host management.azure.com --env AZURE_ARM_TOKEN --placeholder sbx-alz-arm-token --header Authorization --refresh on-demand --command 'az account get-access-token --resource https://management.azure.com/ --query accessToken --output tsv'

@@ -122,12 +122,17 @@ Under ALZ-21, the owner runs all Terraform commands exclusively on the host. Ret
 Host
 ├── Owner session → Terraform → Azure resources and Management backend
 ├── AzureLandingZone repository (shared workspace)
+├── Azure MCP Server → dedicated discovery service principal with Azure Reader access
 └── Docker Sandbox alz
-    ├── Codex and Git for assisted development
-    └── Azure MCP Server discovery (pending verification)
+    ├── Git
+    └── Codex → MCP gateway → alz-azure → host Azure MCP Server
 ```
 
-Shared edits can affect host files. ALZ-16 still covers reproducibility, isolation, persistence, network and integration checks. Azure MCP discovery requires supported read-only settings and least-privilege RBAC. Separate discovery and deployment identities where practical. Preserve state and infrastructure during checks. Host validation includes target and backend checks, plan review and separate approval before any apply.
+Shared edits can affect host files. ALZ-16 is closed. The owner [recreated `alz`](reports/ALZ-16/sandbox-recreation-validation.md) with the shared workspace retained. A cache-free kit build, effective network isolation and stop/resume persistence remain unverified.
+
+Register `alz-azure` on the host before creation. The [postCreate hook](../sbxenv.yaml) loads that registration automatically. The [earlier inventory](reports/ALZ-16/mcp-validation-report.md) covered subscriptions, resource groups and resources. After recreation, Codex confirmed subscription discovery only. These reads do not verify enforcement of read-only settings or the full scope of effective Azure RBAC.
+
+Azure MCP discovery requires supported read-only settings and least-privilege RBAC. Separate discovery and deployment identities where practical. Preserve state and infrastructure during checks. Host validation includes target and backend checks, plan review and separate approval before any apply.
 
 See `docs/engineering-principles.md` for engineering standards and [the sandbox guide](docker-sandbox.md) for configuration and lifecycle procedures.
 
@@ -508,7 +513,9 @@ Possible future additions include:
 
 ## Terraform Authentication
 
-All Terraform execution and authentication belong on the host using the [KeePassXC and KWallet workflow](tutorials/terraform-keepassxc-authentication.md). The retired `alz-17` sandbox supported documentation only. [Decision 016](#decision-016) records the owner's temporary Development plan with the Management backend. The tested revision was unrecorded. No apply or migration occurred, and other deployments require their own checks and approvals.
+The owner runs all Terraform commands and authenticates providers and backends exclusively on the host. Follow each root’s approved Azure CLI prerequisites. A CLI login alone establishes neither the identity Terraform will use nor its permissions. Verify the approved identity and access for the target and backend separately.
+
+The owner verified the [KeePassXC and KWallet workflow](tutorials/terraform-keepassxc-authentication.md) only for `platform/management` targeting temporary Development. The retired `alz-17` sandbox supported documentation only. [Decision 016](#decision-016) records the owner's temporary Development plan with the Management backend. The tested revision was unrecorded. No apply or migration occurred, and other deployments require their own checks and approvals.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
@@ -517,9 +524,9 @@ JobAssistant GitHub Actions authentication uses Microsoft Entra Workload Identit
 Authentication strategy:
 
 ```text
-Host Terraform                -> Dedicated service principal via KeePassXC and KWallet
+Host Terraform                -> Approved identity for the root, target and backend
 Sandbox alz                   -> Codex-assisted development, no Terraform credentials
-Azure MCP Server discovery    -> Read-only access; identity pending approval and verification
+Azure MCP Server discovery    -> Dedicated host-side Reader principal for read-only discovery
 Azure-hosted automation       -> Managed Identity
 GitHub Actions                -> Workload Identity Federation / OIDC
 ```
