@@ -21,7 +21,7 @@ The [KeePassXC tutorial](../../docs/tutorials/terraform-keepassxc-authentication
 Complete these checks before running Terraform in each phase.
 
 - Obtain project owner approval for the planned operations.
-- Verify [sandbox readiness](../../docs/docker-sandbox.md) in `alz`.
+- The owner performs all Terraform checks and commands on the host, including provider authentication and backend checks.
 - Confirm Terraform >= 1.8.0 and the AzureRM constraint ~> 4.0.
 - Verify external authentication.
 - Confirm the effective tenant and target subscription.
@@ -65,7 +65,7 @@ Both phases use `eastus2`, Standard SKU, Azure RBAC and the owner role above. En
 
 ### 2. Initialize and validate
 
-Complete the Terraform State checks below before authorized initialization. Review the selected provider version, schema and lock file afterward. Obtain authorization for validation and planning. Run negative plans only in Development in the sandbox. Never save or apply them.
+Complete the Terraform State checks below before authorized initialization. Review the selected provider version, schema and lock file afterward. Obtain authorization for validation and planning. The owner runs negative plans on the host against Development only. Never save or apply them.
 
 ### 3. Review and deploy
 
@@ -73,7 +73,7 @@ Obtain owner approval of the phase plan, costs and protection settings. Retentio
 
 ### 4. Verify access and remove test secrets
 
-Obtain separate approval for each dummy secret write, deletion and host operation. The owner workstation is reserved for the authorized dummy secret GET. For access failures, check actual client egress, DNS, HTTPS and RBAC propagation before retrying. Keep the firewall restrictions intact. Verify deletion of each test secret and allow the protected Management record to expire after 90 days.
+Obtain separate approval for each dummy secret write, deletion and host operation. During dummy secret testing, the only permitted workstation operation is the separately authorized GET. For access failures, check actual client egress, DNS, HTTPS and RBAC propagation before retrying. Keep the firewall restrictions intact. Verify deletion of each test secret and allow the protected Management record to expire after 90 days.
 
 ### 5. Clean up Temporary Development
 

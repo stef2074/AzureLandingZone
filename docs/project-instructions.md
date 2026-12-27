@@ -49,13 +49,13 @@ Obtain checkpoint approvals. Do not expand scope, add dependencies, refactor unr
 
 ## Sandbox and Integration Readiness
 
-Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside. ALZ-16 readiness is pending. Verify tools, network and access before use. Reuse evidence.
+Use Docker Sandbox `alz` for Codex-assisted development. Keep workstation credentials outside. ALZ-16 is closed. The owner [recreated `alz`](reports/ALZ-16/sandbox-recreation-validation.md) with the shared workspace retained. A cache-free kit build, effective network isolation and stop/resume persistence remain unverified. Verify tools, network and access before use. Reuse evidence.
 
 Run Terraform only on the host. Use KeePassXC and KWallet only when authentication is needed. [Decision 016](architecture.md#decision-016) records a temporary Development plan only. No apply or sandbox Azure authority follows. ALZ-17 used the retired `alz-17` sandbox for documentation.
 
 Use Azure MCP Server initially for read-only discovery with least-privilege Azure RBAC; separate discovery and deployment identities where practical. Host inspection and explicitly authorized sandbox lifecycle management are permitted. Maintain reproducible, version-controlled non-sensitive sandbox configuration and document setup and lifecycle procedures in `docs/docker-sandbox.md`.
 
-For ALZ-16, review and approve project documentation before environment assessment or sandbox configuration. Consult official vendor command documentation rather than requesting command help output; request local output only to establish actual environment state.
+Consult official vendor command documentation rather than requesting command help output; request local output only to establish actual environment state.
 
 Verify Jira/GitHub readiness, authentication and least-privilege read access. Obtain authorization for installations, provisioning, permission changes and external writes.
 
