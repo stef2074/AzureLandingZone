@@ -1,5 +1,5 @@
 variable "target_subscription_id" {
-  description = "Azure Subscription ID used for the Development or Management Subscription."
+  description = "Azure Subscription ID used for the Management Subscription."
   type        = string
 }
 

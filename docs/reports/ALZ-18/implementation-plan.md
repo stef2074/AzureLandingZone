@@ -1,4 +1,40 @@
 # ALZ-18 — Deploy Centralized Azure Key Vault
+## Current implementation plan — 28 December 2026
+
+[ALZ-18](https://sjs-org.atlassian.net/browse/ALZ-18) and the owner's corrections govern this Workflow C amendment. Deploy directly to Management. This section replaces the historical execution sequence and acceptance matrix below. Preserve the original rationale, unchanged safeguards and earlier evidence. No temporary vault was deployed. No Development apply, destruction, purge, promotion or state migration is required.
+
+### Decisions and completed work
+
+- D01–D04 and D11. Retain the Management root, managed group dependencies, current tenant lookup, inherited provider, reusable child and three non-secret outputs. Reuse ALZ-17 preparation. Local authentication remains independent.
+- D05–D09. Use the [Management examples and deployment checks](../../../platform/management/README.md) together. Target Management with independent Management backend key `platform-management.tfstate`. Create Standard `kv-alz-security` in the existing `rg-security` in `eastus2`. Check replacement name availability before deployment. Require Azure RBAC, 90-day soft delete and purge protection enabled at creation. Public access requires default `Deny`, bypass `None`, only verified approved public IPv4 /32 rules and no subnet rules.
+- D13–D16 and D19. Keep both automatic recovery and purge flags false, registration disabled and the existing standardized typed inputs without defaults. Use the current [root](../../../platform/management/variables.tf) and [child](../../../modules/key-vault/variables.tf) declarations. Check supplied values explicitly. Retire the obsolete negative plans for absent validation blocks. Under [current engineering principles](../../engineering-principles.md), the owner runs all Terraform commands on the host.
+- [Implementation evidence](key-vault-implementation.md) retains foundation and accepted group checks. The owner confirms Increment 4 host initialization, validation and planning passed and approved Increment 4. No repeat of the Development sequence is needed. The owner accepted Increment 5 and approved the replacement name after HTTP 409 `VaultAlreadyExists`. Management state tracks `rg-security` at `azurerm_resource_group.security`.
+
+### Final results — 28 December 2026
+
+The [owner-verified deployment record](key-vault-implementation.md#final-reconciliation--28-december-2026) supersedes earlier pending execution steps. The owner confirmed the approved rename to `sp-terraform` and verified Management authentication and RBAC changes. Costs were reviewed and accepted without a separate budget.
+
+Sanity, formatting, validation and final name availability checks passed. The owner approved 2 additions, 0 changes and 0 deletions and separately authorized deployment. Terraform preserved `rg-security`, created the vault and owner assignment and released the lock. The follow-up plan showed no changes.
+
+The owner verified vault settings, security, the owner role and approved-network access. The dummy test passed through deletion, leaving zero active secrets and one protected deleted record. The owner confirmed a second clean result after dummy deletion. Full exclusion across configuration, plans, state, source control, logs and reports remains unverified. See the [correction record](key-vault-implementation.md#documentation-corrections-and-verification) for evidence limits and the separate ALZ-16 disclosure review. The owner accepted the implementation. ALZ-18 remains open for documentation approval and task completion.
+
+### Management execution sequence and Jira acceptance criteria
+
+The following steps preserve the deployment procedure and review checkpoints. Completed operations do not need repeating.
+
+1. **Configuration and approval.** Before dependent operations verify tenant, Management identity, required registrations, policy, group ownership, deleted names and effective permissions. Check group creation at subscription scope, group and vault management, deleted-vault discovery, role definition read and assignment read/write/delete at applicable scopes. Check deny assignments, conditions and activation. Development Contributor and container Storage Blob Data Contributor alone are insufficient. Independently confirm Entra blob list/read/write and lease access. Stop on missing authority.
+
+   After authorization reconcile private inputs and backend together. Check overrides, history, exclusive ownership and leases. Initialize cleanly or obtain approval to reconfigure without migration. Verify cached backend, default workspace, locking and expected state. Review AzureRM 4.81.0 lock and schema, formatting in both paths, root validation and a fresh Management plan. Confirm the existing group is tracked. Verify the implemented `azurerm_role_assignment.owner_secrets_officer` in the root using `module.key_vault.id`, `var.owner_principal_id` and `var.owner_role_definition_name` (D10). Verify the owner independently of the deployer, check for duplicate grants and repeat validation and review.
+2. **Deployment (D12).** Expect 2 additions, 0 changes and 0 deletions. Only `module.key_vault.azurerm_key_vault.central` and `azurerm_role_assignment.owner_secrets_officer` should be added. The Resource Group must remain unchanged. Stop for unexpected actions or ownership. Review the exact private plan, costs, fixed retention and irreversible purge protection. Obtain plan approval and separate grant and deployment authorizations. Invalidate stale plans. Verify Management resource IDs, settings, outputs and a clean plan. On failure preserve state and evidence and stop for owner direction. D17 temporary teardown is retired. Any destructive action requires separate approval.
+3. **Effective access.** Verify Key Vault Secrets Officer for the owner only at vault scope, propagation, effective ACLs, client egress, DNS and HTTPS. Keep Terraform and sandbox identities free of new secret grants.
+4. **Functional evidence (D18).** Separately authorize a non-sensitive dummy write, version-specific host GET and deletion in Management. Verify success without displaying values. Check exclusion from configuration, plans, state, source control, logs and reports. Verify protected deletion and 90-day retention without purge and repeat the clean plan check.
+5. **Documentation.** Record sanitized access, deployment and validation results, limitations and approvals. See the [Management deployment tutorial](../../tutorials/management-key-vault-deployment.md) for the verified sequence. Preserve historical reports. Keep private identifiers out of Jira.
+6. **Acceptance.** Obtain owner review of each increment, validation, implementation, documentation and final acceptance. Git operations remain with the owner.
+
+## Historical approved baseline — superseded execution instructions
+
+<details>
+<summary>Original Stage 3 plan and D01–D19 for traceability only. Do not run these procedures.</summary>
 
 **Workflow C · Stage 3 · Implementation planning · Approved by the project owner**
 
@@ -457,3 +493,5 @@ Derived from the supplied approved decisions. All implementation evidence is pen
 | Project owner review and acceptance completed | Reconcile criteria, outstanding issues, approvals, Git status and Jira evidence (§18–20) | Review record, accepted exceptions if any, final report and explicit acceptance record | Stage 6 implementation approval and Stage 8 final owner acceptance |
 
 **Stage 3 handoff** — The project owner approved the plan. Subsequent work remains subject to the separate checkpoints in §18.
+
+</details>

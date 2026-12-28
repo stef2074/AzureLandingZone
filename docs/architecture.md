@@ -39,27 +39,18 @@ The Management subscription hosts shared platform services that support the oper
 
 ### Centralized Azure Key Vault
 
-Centralized Key Vault is planned under [ALZ-18](reports/ALZ-18/implementation-plan.md), deferred until after ALZ-16. The committed Platform Management root defines inputs and providers only. It contains no vault or other managed resources.
+[ALZ-18](reports/ALZ-18/implementation-plan.md) targets Management directly. The owner accepted Increment 5, including the [Management root](../platform/management/README.md) and [reusable module](../modules/key-vault/README.md). Terraform tracks the deployed Resource Group. The owner verified the deployed vault, its security settings and the vault-scoped assignment on 28 December 2026. Access from the approved network passed. Rejection from an unapproved source was not independently tested.
 
-The planned permanent deployment has these settings.
-
-| Setting | Configuration |
+| Setting | Verified configuration |
 |---|---|
-| Subscription | Management |
-| Resource Group | `rg-security` |
-| Azure region | East US 2 |
-| SKU | Standard |
-| Authorization | Azure RBAC |
-| Soft delete | Enabled |
-| Purge protection | Enabled |
+| Subscription and region | Management, East US 2 |
+| Resource Group and vault | `rg-security`, `kv-alz-security` |
+| SKU and authorization | Standard, Azure RBAC |
+| Owner access | Key Vault Secrets Officer at vault scope only |
+| Network | Public endpoint, default `Deny`, bypass `None`, verified approved public IPv4 /32 rules only, no subnet rules |
+| Protection | Soft delete enabled for 90 days, purge protection enabled |
 
-The design uses a reusable module and grants the owner Key Vault Secrets Officer at vault scope. Secret values stay outside Terraform and its state.
-
-Access is restricted to authorized identities following the principle of least privilege.
-
-The plan calls for temporary validation in Development with independent state and purge protection disabled to support authorized cleanup.
-
-Permanent deployment in Management requires successful validation, accepted cleanup and separate owner approval. Both phases use the same configuration.
+Keep secrets outside Terraform. Local Terraform authentication is independent of this vault. Deployment requires a reviewed Management plan and separate authorization.
 
 ---
 
@@ -140,7 +131,7 @@ See `docs/engineering-principles.md` for engineering standards and [the sandbox 
 
 ## Repository Structure
 
-The tree includes intended directories. `modules/`, its `key-vault/` subdirectory, `scripts/` and `shared/` have no tracked implementations yet.
+The tree includes intended directories. `scripts/` and `shared/` have no tracked implementations yet.
 
 ```text
 AzureLandingZone/
@@ -239,14 +230,11 @@ Modules should never assume where they are being deployed. They simply create in
 
 ## Terraform State Strategy
 
-ALZ-6 established the Azure Storage backend in Management. The eight deployment roots use independent state. Platform Management specifies separate keys for temporary Development and permanent Management. These names describe configuration, without asserting which blobs exist today.
-
-The Management backend example selects the temporary Development key.
+ALZ-6 established the Azure Storage backend in Management. The eight deployment roots use independent state. Platform Management uses only `platform-management.tfstate` for deployment. Preserve earlier validation state separately without migration. These names describe configuration, without asserting which blobs exist today.
 
 ```text
 bootstrap.tfstate
 management-groups.tfstate
-platform-management-development.tfstate
 platform-management.tfstate
 platform-connectivity.tfstate
 platform-monitoring.tfstate
@@ -515,7 +503,7 @@ Possible future additions include:
 
 The owner runs all Terraform commands and authenticates providers and backends exclusively on the host. Follow each root’s approved Azure CLI prerequisites. A CLI login alone establishes neither the identity Terraform will use nor its permissions. Verify the approved identity and access for the target and backend separately.
 
-The owner verified the [KeePassXC and KWallet workflow](tutorials/terraform-keepassxc-authentication.md) only for `platform/management` targeting temporary Development. The retired `alz-17` sandbox supported documentation only. [Decision 016](#decision-016) records the owner's temporary Development plan with the Management backend. The tested revision was unrecorded. No apply or migration occurred, and other deployments require their own checks and approvals.
+The owner verified the [KeePassXC and KWallet workflow](tutorials/terraform-keepassxc-authentication.md) for `platform/management` targeting temporary Development. For ALZ-18 the owner subsequently verified Management authentication and RBAC changes for the renamed `sp-terraform` service principal. The retired `alz-17` sandbox supported documentation only. [Decision 016](#decision-016) records the owner's temporary Development plan with the Management backend. The tested revision was unrecorded. That temporary check involved no apply or migration. Other deployments require their own checks and approvals.
 
 Automated deployments should use Managed Identity or Workload Identity Federation instead of long-lived credentials.
 
