@@ -1,12 +1,10 @@
-# Management
-
 variable "target_subscription_id" {
-  description = "Azure subscription ID used for the Development or Management subscription."
+  description = "Azure Subscription ID used for the Management Subscription."
   type        = string
 }
 
 variable "resource_group_name" {
-  description = "Name of the resource group used for Platform Management resources."
+  description = "Name of the Resource Group used for Platform Management resources."
   type        = string
 }
 

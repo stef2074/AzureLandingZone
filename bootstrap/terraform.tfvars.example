@@ -1,3 +1,5 @@
 management_subscription_id = "<MANAGEMENT_SUBSCRIPTION_ID>"
-location                   = "eastus2"
-storage_account_name       = "<STORAGE_ACCOUNT_NAME>"
+
+location = "eastus2"
+
+storage_account_name = "<STORAGE_ACCOUNT_NAME>"

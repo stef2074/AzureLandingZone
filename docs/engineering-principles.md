@@ -308,6 +308,7 @@ Follow these conventions:
 
 - Capitalize official Azure resource and service names using Microsoft terminology.
 - Capitalize Azure Landing Zone subscription names (Management, Connectivity, and Development).
+- Capitalize Subscription in Terraform variable descriptions.
 - Use lowercase for general terms that are not official Azure names.
 - Use consistent wording for similar variables.
 - Prefer concise descriptions that describe the purpose of the variable rather than its implementation.
@@ -315,13 +316,13 @@ Follow these conventions:
 Examples:
 
 ```hcl
-description = "Azure subscription ID used for the Management subscription."
+description = "Azure Subscription ID used for the Management Subscription."
 
 description = "Name of the Resource Group used for monitoring resources."
 
 description = "Azure region where monitoring resources are deployed."
 
-description = "Name of the Management subscription Activity Log Diagnostic Setting."
+description = "Name of the Management Subscription Activity Log Diagnostic Setting."
 ```
 
 ### Subscription Variable Naming

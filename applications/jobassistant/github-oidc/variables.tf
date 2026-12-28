@@ -4,7 +4,7 @@ variable "tenant_id" {
 }
 
 variable "development_subscription_id" {
-  description = "Azure subscription ID used for the Development subscription."
+  description = "Azure Subscription ID used for the Development Subscription."
   type        = string
 }
 

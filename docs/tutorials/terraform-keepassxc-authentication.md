@@ -10,7 +10,11 @@ The owner verified this workflow on SS-Ultra with Fedora Linux, KDE Plasma and K
 
 ## Identity and state boundaries
 
-The dedicated Microsoft Entra service principal is `sp-alz-terraform`. The owner verified two assignments.
+The owner approved the rename from `sp-alz-terraform` to `sp-terraform` and verified Management authentication and RBAC changes for [ALZ-18](../reports/ALZ-18/key-vault-implementation.md). Management uses `platform-management.tfstate`. The vault-scoped Key Vault Secrets Officer assignment belongs to the owner.
+
+### Historical ALZ-17 Development check
+
+The owner verified these two assignments for the earlier procedure.
 
 | Purpose | Role | Exact scope |
 | --- | --- | --- |

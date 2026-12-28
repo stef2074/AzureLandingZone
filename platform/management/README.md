@@ -1,24 +1,16 @@
 # Platform Management
 
-This root targets Development for temporary validation and Management for the permanent centralized Azure Key Vault. Both deployments use the same configuration with separate state.
+On 28 December 2026 the owner verified deployment to Management using independent state. The initial attempt created only `rg-security`. The revised deployment preserved it and added `kv-alz-security` and the owner’s vault-scoped Key Vault Secrets Officer assignment. The original `kv-security` conflict remains unexplained. See the [deployment record](../../docs/reports/ALZ-18/key-vault-implementation.md).
+
+The owner verified Management authentication and RBAC changes for `sp-terraform`. The [earlier workstation procedure](../../docs/tutorials/terraform-keepassxc-authentication.md) documents the historical Development target.
 
 ## Resources
 
-The foundation declares inputs and configures AzureRM. It currently defines no resources or outputs. Keep secret values outside Terraform.
-
-### Planned Security Resources
-
-- Dedicated Resource Group
-- Centralized Azure Key Vault deployed through a reusable module
-- Key Vault Secrets Officer role assignment scoped to the vault for the project owner
-
-## Local authentication scope
-
-The [KeePassXC tutorial](../../docs/tutorials/terraform-keepassxc-authentication.md) records the owner's non-deploying plan for temporary Development with the Management backend, container `tfstate` and key `platform-management-development.tfstate`. This checkout lacks the exact tested resource configuration. The local exception covers neither permanent Management nor role assignments, apply or state migration. It leaves the following prerequisites and ALZ-18 approval gates in place.
+The root defines `azurerm_resource_group.security`, reads the provider tenant and calls the [Key Vault module](../../modules/key-vault/README.md). It exports `key_vault_id`, `key_vault_name` and `key_vault_uri`. The root defines the owner's vault-scoped Key Vault Secrets Officer assignment as `azurerm_role_assignment.owner_secrets_officer`.
 
 ## Prerequisites
 
-Complete these checks before running Terraform in each phase.
+Complete these checks before running Terraform for Management.
 
 - Obtain project owner approval for the planned operations.
 - The owner performs all Terraform checks and commands on the host, including provider authentication and backend checks.
@@ -31,14 +23,13 @@ Complete these checks before running Terraform in each phase.
 - Verify independent access to the Management backend.
 - Confirm required namespaces are registered. AzureRM automatic provider registration is disabled.
 - Check applicable policies.
-- Confirm ownership of the dedicated Resource Group.
-- Check global vault name availability.
+- Confirm Management state tracks `rg-security` at `azurerm_resource_group.security`. Stop on ownership conflicts.
 - Review the deleted vault inventory.
-- Check current Standard operation and storage costs against the approved budget.
+- The owner reviewed and accepted Standard operation and storage costs. No separate budget was required.
 
 ### Prepare local configuration
 
-The templates form the Temporary Development pair. Obtain separate authorization before creating local files.
+The templates form the Management pair. Obtain authorization before preparing or updating either private file. Reconcile existing files together without overwriting local settings.
 
 - Copy the [variable template](terraform.tfvars.example) to `terraform.tfvars` only if the destination is absent.
 - Copy the [backend template](backend.tf.example) to `backend.tf` only if the destination is absent.
@@ -46,46 +37,16 @@ The templates form the Temporary Development pair. Obtain separate authorization
 
 ## Deployment
 
-Follow the [approved plan](../../docs/reports/ALZ-18/implementation-plan.md) for separate validation, deployment, permission and cleanup approvals. Repeat the applicable steps for each phase.
+Follow the [current implementation plan](../../docs/reports/ALZ-18/implementation-plan.md). Before initialization, planning and application, verify both subscriptions are Management and check the state settings below. Review the actual inputs and plan against these values.
 
-### 1. Verify the phase
+- Existing `rg-security` and deployed Standard `kv-alz-security` in `eastus2`, Azure RBAC enabled.
+- Public access enabled, default `Deny`, bypass `None`, unique verified approved public IPv4 /32 rules only and no subnet rules.
+- Soft delete enabled for 90 days and purge protection enabled. Retention is fixed at creation and enabled purge protection cannot be disabled. Keep automatic recovery and purge disabled.
 
-Check both local files against the complete phase configuration before initialization, planning and application. Individual variable checks cannot verify the phase.
+The final name availability check passed before creation. The approved creation plan added only the vault and owner assignment. The post-deployment plan reported no changes. For future authorized changes, review a fresh plan and stop on unexpected actions. Permission changes and deployment require separate authorization.
 
-| Setting | Temporary Development | Permanent Management |
-|---|---|---|
-| `target_subscription_id` | Development subscription ID | Management subscription ID |
-| Management backend key | `platform-management-development.tfstate` | `platform-management.tfstate` |
-| `resource_group_name` | `rg-security-test` | `rg-security` |
-| `key_vault_name` | `kv-alz-test` | `kv-alz-management` |
-| `soft_delete_retention_days` | 7 | 90 |
-| `purge_protection_enabled` | false | true |
-
-Both phases use `eastus2`, Standard SKU, Azure RBAC and the owner role above. Enable public access with default action `Deny`, bypass `None` and no subnet rules. Supply only verified, unique public IPv4 /32 addresses.
-
-### 2. Initialize and validate
-
-Complete the Terraform State checks below before authorized initialization. Review the selected provider version, schema and lock file afterward. Obtain authorization for validation and planning. The owner runs negative plans on the host against Development only. Never save or apply them.
-
-### 3. Review and deploy
-
-Obtain owner approval of the phase plan, costs and protection settings. Retention is fixed at creation and enabled purge protection cannot be disabled. Obtain separate authorization before applying or granting or removing permissions.
-
-### 4. Verify access and remove test secrets
-
-Obtain separate approval for each dummy secret write, deletion and host operation. During dummy secret testing, the only permitted workstation operation is the separately authorized GET. For access failures, check actual client egress, DNS, HTTPS and RBAC propagation before retrying. Keep the firewall restrictions intact. Verify deletion of each test secret and allow the protected Management record to expire after 90 days.
-
-### 5. Clean up Temporary Development
-
-Never run temporary cleanup against Management. Obtain owner acceptance of Development validation and separate destruction authorization. AzureRM automatic vault recovery and purge on destroy are disabled. After destruction, verify the deleted vault and scheduled seven-day expiry. Its name remains reserved. Recovery or early Development purge requires separate approval.
+The owner verified the settings above and effective access from the approved network. Rejection from an unapproved source was not independently tested. The authorized dummy secret test passed through version-specific retrieval, comparison and deletion. No active secrets remained. One soft-deleted test record remained under retention. The owner confirmed no changes in the post-deletion plan. See the [deployment tutorial](../../docs/tutorials/management-key-vault-deployment.md) for the procedure and evidence limits.
 
 ## Terraform State
 
-| Deployment | Backend key |
-|---|---|
-| Temporary Development | `platform-management-development.tfstate` |
-| Permanent Management | `platform-management.tfstate` |
-
-Use the default workspace and bootstrap-managed Management storage for both phases. Verify the subscription, storage account, container, key, blob history, leases and ownership before use. Stop on unexpected state or uncertain ownership. Keep locking enabled.
-
-After Development cleanup acceptance, switch both local files together. Obtain fresh authorization for `terraform init -reconfigure` without state migration. Verify cached backend settings before state access, discard stale plans and preserve both state histories.
+Use the default workspace and bootstrap-managed Management storage, container `tfstate`, key `platform-management.tfstate`. Verify ownership, history, leases and exclusive access before use. Keep locking enabled. Stop on unexpected state. Use a clean initialization or separately authorized backend reconfiguration without migration. Check cached settings before state access. Preserve historical state and invalidate stale plans.

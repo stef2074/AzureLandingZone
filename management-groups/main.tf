@@ -1,8 +1,9 @@
 # Platform
 
 resource "azurerm_management_group" "platform" {
-  name                       = "alz-platform"
-  display_name               = "Platform"
+  name         = "alz-platform"
+  display_name = "Platform"
+
   parent_management_group_id = var.tenant_root_group_id
 }
 
@@ -23,8 +24,9 @@ resource "azurerm_management_group" "connectivity" {
 # Landing Zones
 
 resource "azurerm_management_group" "landing_zones" {
-  name                       = "alz-landing-zones"
-  display_name               = "Landing Zones"
+  name         = "alz-landing-zones"
+  display_name = "Landing Zones"
+
   parent_management_group_id = var.tenant_root_group_id
 }
 

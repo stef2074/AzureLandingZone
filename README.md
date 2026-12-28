@@ -25,7 +25,7 @@ Tenant Root
     └── Development → Development subscription
 ```
 
-- **Management** hosts the [Azure Storage backend](bootstrap/README.md) and [Log Analytics Workspace](platform/monitoring/README.md) for Activity Logs from all three subscriptions. The [Platform Management root](platform/management/README.md) contains a provider and input foundation. Centralized Key Vault is planned.
+- **Management** hosts the [Azure Storage backend](bootstrap/README.md) and [Log Analytics Workspace](platform/monitoring/README.md) for Activity Logs from all three subscriptions. The [Platform Management root](platform/management/README.md) manages the existing `rg-security` and calls the [Key Vault module](modules/key-vault/README.md) for `kv-alz-security`. The vault and vault-scoped owner assignment are deployed.
 - **Connectivity** provides the [hub Virtual Network](platform/connectivity/README.md), GatewaySubnet and Shared Services subnet with a Network Security Group and Route Table.
 
 ### Development Landing Zone and JobAssistant
@@ -36,7 +36,7 @@ The [Development network](landing-zones/development/README.md) includes a spoke 
 
 ### Terraform deployments and state
 
-Bootstrap created the Management storage backend using initial local state. The [state strategy](docs/architecture.md#terraform-state-strategy) separates eight roots across bootstrap, Management Groups, three platform roots, Development networking and two JobAssistant roots. Temporary Development and permanent Management use separate keys within the Platform Management design.
+Bootstrap created the Management storage backend using initial local state. The [state strategy](docs/architecture.md#terraform-state-strategy) separates eight roots across bootstrap, Management Groups, three platform roots, Development networking and two JobAssistant roots. Platform Management uses `platform-management.tfstate` for direct Management deployment.
 
 ## Current Status
 
@@ -62,15 +62,18 @@ ALZ-6 through ALZ-17 are Done.
 - Standardized development workflow and integration readiness (ALZ-16), including sandbox reproducibility, Azure MCP discovery and Jira and GitHub capabilities.
 - [Host Terraform authentication with KeePassXC and KWallet](docs/reports/ALZ-17/README.md) (ALZ-17)
 
+### In Progress
+
+- [Centralized Azure Key Vault](docs/reports/ALZ-18/implementation-plan.md) (ALZ-18). The owner accepted the Management implementation. ALZ-18 remains open for documentation approval and task completion.
+
 ### Planned
 
-- [Centralized Azure Key Vault](docs/reports/ALZ-18/implementation-plan.md) (ALZ-18, To Do, deferred until after ALZ-16)
 - Shared Services
 - Governance
 
 ## Repository Structure
 
-The tree includes intended directories. `modules/`, `modules/key-vault/`, `scripts/` and `shared/` have no tracked implementations yet.
+The tree includes intended directories. `scripts/` and `shared/` have no tracked implementations yet.
 
 ```text
 AzureLandingZone/
@@ -122,6 +125,7 @@ Development tools:
 Project documentation:
 
 - [Architecture](docs/architecture.md)
+- [Deploy Azure Key Vault to Management](docs/tutorials/management-key-vault-deployment.md)
 - [Local Terraform authentication with KeePassXC](docs/tutorials/terraform-keepassxc-authentication.md)
 - [Engineering Principles](docs/engineering-principles.md)
 - [ChatGPT Project Instructions](docs/project-instructions.md)
@@ -140,7 +144,7 @@ Register `alz-azure` on the host before creating the `alz` sandbox. The `postCre
 
 [Post-closure validation](docs/reports/ALZ-16/sandbox-recreation-validation.md) confirmed successful recreation with the repository workspace retained. Codex CLI 0.180.0, Git 2.47.3 and Azure CLI 2.94.1 were operational. Neither `terraform` nor `azmcp` was on the sandbox `PATH`. Codex discovered Management, Connectivity and Development through MCP. Cache-free kit building, effective network isolation and stop/resume persistence remain unverified. See the [earlier MCP inventory](docs/reports/ALZ-16/mcp-validation-report.md) for resource group and resource discovery.
 
-The owner runs Terraform exclusively on the host. Use KeePassXC and KWallet only when authentication is required. This policy takes precedence over older deployment instructions. [Decision 016](docs/architecture.md#decision-016) records verification through a temporary Development plan in `platform/management` with the Management backend. No apply or migration occurred. Other deployments require their own verification and approval.
+The owner runs Terraform exclusively on the host. Use KeePassXC and KWallet only when authentication is required. This policy takes precedence over older deployment instructions. [Decision 016](docs/architecture.md#decision-016) records verification through a temporary Development plan in `platform/management` with the Management backend. That check involved no apply or migration. The owner subsequently verified Management authentication and RBAC for the [ALZ-18 deployment](docs/reports/ALZ-18/key-vault-implementation.md). Other deployments require their own verification and approval.
 
 The project owner performs state-changing Git operations and authorizes persistent infrastructure changes. Implementation work uses feature branches, logical commits, pull request review, post-merge synchronization, and Jira completion reporting.
 
